@@ -1202,7 +1202,7 @@ function vStudents() {
   return `<div class="head"><h1><span class="dot"></span>قائمة الطالبات</h1><span class="sp"></span><button class="btn" data-binder="students">📁 الملف الشامل</button><button class="btn" data-act="stuBulk">لصق قائمة</button><button class="btn primary" data-act="stuAdd">＋ طالبة</button></div>
     <p class="lede">قائمة واحدة تستخدمها كل الأقسام: الغياب، والتواصل مع الأسرة، والشهادات. ${ar(all.length)} طالبة.</p>
     <div class="toolbar"><label class="search"><span aria-hidden="true">⌕</span><input id="stuQ" type="search" placeholder="ابحثي باسم الطالبة" value="${esc(S.filter.stu || '')}" aria-label="بحث"></label></div>
-    ${all.length ? Object.keys(groups).map(g => `<details class="grade" ${qv || Object.keys(groups).length < 4 ? 'open' : ''}><summary>${esc(g)}<span class="n">${ar(groups[g].length)} طالبة</span></summary><div class="srows"><div class="srow" style="justify-content:flex-start"><button class="btn sm wa" data-wagrp="${esc(g)}">📲 مراسلة أولياء أمور ${esc(g)}</button><span class="tiny muted">${ar(groups[g].filter(s => waNum(s.phone)).length)} من ${ar(groups[g].length)} لها رقم</span></div>${groups[g].map(s => `<div class="srow"><b>${esc(s.name)}</b>${s.phone ? `<span class="sec" style="direction:ltr">${esc(s.phone)}</span>` : ''}<button class="btn sm ghost" data-stu="${s.id}">تعديل</button></div>`).join('')}</div></details>`).join('')
+    ${all.length ? Object.keys(groups).map(g => `<details class="grade" ${qv || Object.keys(groups).length < 4 ? 'open' : ''}><summary>${esc(g)}<span class="n">${ar(groups[g].length)} طالبة</span></summary><div class="srows"><div class="srow" style="justify-content:flex-start"><button class="btn sm wa" data-wagrp="${esc(g)}">📲 مراسلة أولياء أمور ${esc(g)}</button><span class="tiny muted">${ar(groups[g].filter(s => waNum(s.phone)).length)} من ${ar(groups[g].length)} لها رقم</span></div>${groups[g].map(s => `<div class="srow"><b>${esc(s.name)}</b>${s.phone ? `<span class="sec" style="direction:ltr">${esc(s.phone)}</span>` : ''}<button class="btn sm wa" data-wastu="${s.id}">رسالة للأم</button><button class="btn sm ghost" data-stu="${s.id}">تعديل</button></div>`).join('')}</div></details>`).join('')
       : `<div class="empty"><b>القائمة فاضية</b><span>الصقي أسماء الطالبات من Excel أو نور دفعة وحدة.</span><button class="btn primary" data-act="stuBulk">لصق قائمة</button></div>`}`;
 }
 function stuForm(id) {
@@ -1508,7 +1508,7 @@ function dayCard(r) {
   return `<article class="rec" style="--c:${c}"><div class="t"><b>${esc(r.studentName || '—')}</b><span class="pill" style="--pc:${c};--ps:color-mix(in srgb,${c} 14%,var(--surface))">${esc(r.type || '')}</span></div>
     <div class="meta"><span class="chip">${esc(hij(r.date))}${r.time ? ' · ' + t12(r.time) : ''}</span>${r.grade ? `<span class="chip">${esc(r.grade)} ${esc(r.section || '')}</span>` : ''}${open ? '<span class="pill" style="--pc:var(--z3);--ps:var(--z3s)">تحت المتابعة</span>' : '<span class="pill" style="--pc:var(--good);--ps:var(--good-soft)">مغلقة</span>'}</div>
     ${r.desc ? `<p class="sum">${esc(r.desc)}</p>` : ''}${(r.actions || []).length ? `<div class="meta">${r.actions.map(a => `<span class="chip c" style="--c:${c};--cs:color-mix(in srgb,${c} 12%,var(--surface))">✓ ${esc(a)}</span>`).join('')}</div>` : ''}
-    <div class="acts"><button class="btn sm hint" data-dayai="${r.id}" title="اقتراحات" aria-label="اقتراحات">✦</button><button class="btn sm" data-dayedit="${r.id}">تعديل</button><button class="btn sm" data-dayclose="${r.id}">${open ? 'إغلاق الحالة' : 'إعادة فتح'}</button><button class="btn sm" data-dayrep="${r.id}">التقرير</button><button class="btn sm wa" data-daywa="${r.id}">📲 ولي الأمر</button><button class="btn sm danger" data-del="${r.id}">حذف</button></div></article>`;
+    <div class="acts"><button class="btn sm hint" data-dayai="${r.id}" title="اقتراحات" aria-label="اقتراحات">✦</button><button class="btn sm" data-dayedit="${r.id}">تعديل</button><button class="btn sm" data-dayclose="${r.id}">${open ? 'إغلاق الحالة' : 'إعادة فتح'}</button><button class="btn sm" data-dayrep="${r.id}">التقرير</button><button class="btn sm wa" data-daywa="${r.id}">واتساب الأم</button><button class="btn sm danger" data-del="${r.id}">حذف</button></div></article>`;
 }
 function dayForm(id) {
   const r = id ? DB.docs[id].data : { date: todayH(), time: nowT(), type: 'صحية', actions: [], status: 'مفتوحة' };
@@ -1525,7 +1525,7 @@ function dayForm(id) {
       <label class="f full"><span>ما دار في التواصل</span><textarea id="d_cs" style="min-height:70px" placeholder="مثال: تم إبلاغ الأم وحضرت لاستلامها">${esc(con.summary || '')}</textarea></label></div></div>
     <label class="f full"><span>إجراءات أخرى أو متابعة (اختياري)</span><textarea id="d_more" style="min-height:70px">${esc(r.more || '')}</textarea></label>
     <label class="f"><span>الحالة</span><select id="d_status">${['مفتوحة', 'مغلقة'].map(o => `<option${o === r.status ? ' selected' : ''}>${o}</option>`).join('')}</select></label></div>
-    <div class="toolbar"><button class="btn primary" type="submit">حفظ</button></div>${stuDatalist()}`,
+    <div class="toolbar"><button class="btn primary" type="submit">حفظ</button><button class="btn wa" type="submit" data-andwa="1">حفظ وإرسال للأم واتساب</button></div>${stuDatalist()}`,
     async f => {
       const s = resolveStudent(f.querySelector('#d_stu').value); if (!s.studentName) throw new Error('اختاري الطالبة');
       const type = (f.querySelector('[name=d_type]:checked') || {}).value || 'أخرى'; const actions = [...f.querySelectorAll('[data-dact]:checked')].map(x => x.value);
@@ -1536,6 +1536,7 @@ function dayForm(id) {
         await saveDoc(cid, 'contact', { ...(DB.docs[cid] ? DB.docs[cid].data : {}), studentId: s.studentId, studentName: s.studentName, grade: s.grade, section: s.section, guardian: f.querySelector('#d_g').value.trim(), type: f.querySelector('#d_ctype').value, date: data.date, reason: DTYPES[type] ? DTYPES[type][2] : 'أخرى', summary: f.querySelector('#d_cs').value.trim() || ('حالة طارئة (' + type + ')' + (data.desc ? ': ' + data.desc : '')), outcome: actions.includes('استلام ولي الأمر للطالبة') ? 'استلم ولي الأمر الطالبة' : '', follow: '', dailyId: did });
       }
       await saveDoc(did, 'daily', data); toast(actions.includes(CALL) ? 'حُفظت الحالة، وأُضيف التواصل لسجل التواصل' : 'حُفظت الحالة');
+      if (f._andwa) setTimeout(() => waDaily(did), 350);
     }, `--c:var(--day);--cs:var(--day-soft)`);
 }
 function dayReport(r) {
@@ -2941,6 +2942,7 @@ function waPick(title, ctx, tk) {
       const items = ks.flatMap(k => groups[k]).map(stuItem); setTimeout(() => waQueue(items, tk, title, waInv(ctx)), 60); }, `--c:var(--good);--cs:var(--good-soft)`);
   bg.addEventListener('click', e => { const b = e.target.closest('[data-wpall]'); if (b) bg.querySelectorAll('[data-wpk]').forEach(i => { i.checked = b.dataset.wpall === '1'; }); });
 }
+document.addEventListener('click', e => { const b = e.target.closest('[data-andwa]'); if (!b) return; const f = b.closest('form'); if (f) f._andwa = true; }, true);
 function waDaily(id) {
   const r = DB.docs[id].data; const t = String(r.type || '');
   const tk = /إصابة/.test(t) ? 'd_inj' : /صحي/.test(t) ? 'd_sick' : /سلوك/.test(t) ? 'd_beh' : 'd_call';
@@ -4596,6 +4598,7 @@ document.addEventListener('click', async e => {
     try { if (d.amopen != null && findFile(r)) { toast('لها ملف من قبل'); rerender(); return; } if (d.amopen != null) { const st = findStu(r); await saveDoc(uid('abs'), 'absence', { studentId: st ? st.id : '', studentName: st ? st.name : r.name, grade: r.grade, section: r.section, u: cu, x: cx, consec: false, done: {}, log: [], closed: false, upd: todayH() }); toast('فُتح ملف ' + r.name); }
       else { const f = findFile(r); const dd = JSON.parse(JSON.stringify(DB.docs[f.id].data)); const grew = cu > unex(f) || cx > exc(f); dd.u = Math.max(unex(f), cu); dd.x = Math.max(exc(f), cx); dd.upd = todayH(); const reop = dd.closed && grew; if (reop) dd.closed = false; await saveDoc(f.id, 'absence', dd); toast((reop ? 'انفتح ملف ' : 'حُدّث ملف ') + r.name + (reop ? ' من جديد لأن غيابها زاد' : '')); } } catch (er) { toast(errT(er)); }
     rerender(); return; }
+  if (d.wastu) { const st = DB.docs[d.wastu].data; const T = WA_DAY.filter(t => t.k !== 'free').concat(WA_T.filter(t => t.k !== 'free'), [WA_FREE]); waQueue([{ studentId: d.wastu, name: st.name, grade: st.grade, section: st.section, phone: st.phone }], 'free', 'رسالة لأم ' + st.name, T); return; }
   if (d.wagrp) { const all = students(); const items = all.filter(s => ((s.grade || 'بدون صف') + (s.section ? ' ' + s.section : '')) === d.wagrp).map(s => ({ studentId: s.id, name: s.name, grade: s.grade, section: s.section, phone: s.phone })); waQueue(items, 'free', 'مراسلة أولياء أمور ' + d.wagrp); return; }
   if (d.binder) { binderForm(d.binder); return; }
   if (d.aml) { S.filter.aml = d.aml; rerender(); return; }

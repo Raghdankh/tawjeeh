@@ -4350,6 +4350,13 @@ function frameClassic(x, W, H) {
 const CERT_FRAMES = { navy: frameNavy, wave: frameWave, luxe: frameLuxe, floral: frameFloral, geo: frameGeo, emerald: frameEmerald, lilac: frameLilac, classic: frameClassic };
 
 async function fontsReady() { if (document.fonts && document.fonts.load) { try { await Promise.all([document.fonts.load('700 100px "Amiri"', 'شهادة'), document.fonts.load('400 50px "Amiri"', 'شهادة')]); } catch (e) {} } }
+/* قص الفراغ (الأبيض أو الشفاف) حول صورة الختم عشان مقاسه يكون مقاس الختم نفسه */
+const TRIMC = new WeakMap();
+function trimImg(im) { if (TRIMC.has(im)) return TRIMC.get(im); let out = im;
+  try { const w = im.naturalWidth || im.width, h = im.naturalHeight || im.height; const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); g.drawImage(im, 0, 0); const D = g.getImageData(0, 0, w, h).data;
+    let x0 = w, y0 = h, x1 = -1, y1 = -1; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = (y * w + x) * 4; if (D[i + 3] > 40 && !(D[i] > 225 && D[i + 1] > 225 && D[i + 2] > 225)) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; } }
+    if (x1 > x0 && y1 > y0 && (x1 - x0 + 1 < w * 0.97 || y1 - y0 + 1 < h * 0.97)) { const o = document.createElement('canvas'); o.width = x1 - x0 + 1; o.height = y1 - y0 + 1; o.getContext('2d').drawImage(c, x0, y0, o.width, o.height, 0, 0, o.width, o.height); out = o; } } catch (e) {}
+  TRIMC.set(im, out); return out; }
 async function drawCertCanvas(o) {
   await fontsReady();
   const NS = '"Amiri", "Times New Roman", serif';
@@ -4384,7 +4391,7 @@ async function drawCertCanvas(o) {
   const sig = (xx, role, name) => { x.textAlign = 'center'; x.fillStyle = T.muted; x.font = '700 36px ' + NS; x.fillText(role, xx, 1118); x.fillStyle = T.ink; x.font = '400 44px ' + NS; x.fillText(name, xx, 1176); x.strokeStyle = T.accent; x.globalAlpha = .6; x.lineWidth = 2; x.beginPath(); x.moveTo(xx - 190, 1206); x.lineTo(xx + 190, 1206); x.stroke(); x.globalAlpha = 1; };
   sig(W - 560, SIGS[1][0], SIGS[1][1]); sig(560, SIGS[0][0], SIGS[0][1]);
   { const g = SIGN(); const put = (im, cx, cy, mh, mw, rot, a) => { if (!im) return; const r = Math.min(mh / im.height, mw / im.width); const w = im.width * r, h = im.height * r; x.save(); x.globalAlpha = a || 1; x.translate(cx, cy); x.rotate(rot || 0); x.drawImage(im, -w / 2, -h / 2, w, h); x.restore(); };
-    const [iC, iP, iS] = await Promise.all([g.sigC && loadImgEl(g.sigC), g.sigP && loadImgEl(g.sigP), g.stamp && loadImgEl(g.stamp)]);
+    const [iC, iP, iS0] = await Promise.all([g.sigC && loadImgEl(g.sigC), g.sigP && loadImgEl(g.sigP), g.stamp && loadImgEl(g.stamp)]); const iS = iS0 && trimImg(iS0);
     put(iP, W - 560, 1238, 90, 330); put(iC, 560, 1238, 90, 330); if (iS) { /* عرض الختم ٥٫٣ سم بالضبط في ورقة A4 بالعرض (٢٩٫٧ سم = ٢٠٠٠ نقطة) */ const sw = Math.round(5.3 / 29.7 * W), sh = sw * iS.height / iS.width; const cy = Math.min(hideSeal ? 1200 : 1262, H - 40 - sh / 2); put(iS, W / 2, cy, sh, sw, 0, .9); } }
   if (CB) x.restore();
   return c;

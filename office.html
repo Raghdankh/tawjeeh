@@ -3028,10 +3028,11 @@ const FX = {
   ach: { t: 'سجل التحصيل الدراسي', d: 'حالات التأخر الدراسي والمتفوقات والموهوبات، وبرامج رفع التحصيل.', c: '#1F6FB2', ic: '<path d="M3 9.5 12 5l9 4.5-9 4.5z"/><path d="M7 11.5V16c1.5 1.3 3.2 2 5 2s3.5-.7 5-2v-4.5M21 9.5V15"/>' },
   ind: { t: 'سجل جلسات التوجيه الفردي', d: 'كل الجلسات الفردية المسجلة في حالات مسار، مرتبة بالتاريخ.', c: '#6A4BC4', ic: '<circle cx="12" cy="8" r="3.5"/><path d="M5 20c0-3.9 3.1-7 7-7s7 3.1 7 7"/>' },
   council: { t: 'سجل المجلس الطلابي', d: 'تشكيل المجلس وأهدافه ومهامه وأعضاؤه، ومحاضر اجتماعاته.', c: '#B5458A', ic: '<path d="M4 20v-1.5C4 16 6 14.5 8.5 14.5S13 16 13 18.5V20"/><circle cx="8.5" cy="9" r="3"/><path d="M14 4h6v6h-3l-2 2v-2h-1z"/>' },
-  grp: { t: 'سجل جلسات التوجيه الجمعي', d: 'لقاءات التوجيه الجمعي في البرامج، والجلسات الجماعية في مسار.', c: '#2E7D4F', ic: '<circle cx="8" cy="8" r="3"/><circle cx="16" cy="8" r="3"/><path d="M2.5 19c0-3.2 2.5-5.5 5.5-5.5s5.5 2.3 5.5 5.5M10.5 19c0-3.2 2.5-5.5 5.5-5.5s5.5 2.3 5.5 5.5"/>' }
+  grp: { t: 'سجل جلسات التوجيه الجمعي', d: 'لقاءات التوجيه الجمعي في البرامج، والجلسات الجماعية في مسار.', c: '#2E7D4F', ic: '<circle cx="8" cy="8" r="3"/><circle cx="16" cy="8" r="3"/><path d="M2.5 19c0-3.2 2.5-5.5 5.5-5.5s5.5 2.3 5.5 5.5M10.5 19c0-3.2 2.5-5.5 5.5-5.5s5.5 2.3 5.5 5.5"/>' },
+  rights: { t: 'ملف حماية حقوق المتعلمين', d: 'فريق الحماية، الحقوق والواجبات، الإجراءات الوقائية والعلاجية، الاجتماعات، قواعد السلوك وقنوات الإبلاغ، والبرامج التوعوية.', c: '#1E7A8C', ic: '<path d="M12 3 4 6v6c0 4.5 3.4 8 8 9 4.6-1 8-4.5 8-9V6z"/><circle cx="12" cy="10" r="2.4"/><path d="M8.3 16c.8-1.7 2.1-2.6 3.7-2.6s2.9.9 3.7 2.6"/>' }
 };
 Object.entries(FX).forEach(([k, v]) => { SEC_COL[k] = v.c; });
-Object.assign(SEC_FILE, { council: 'سجل المجلس الطلابي', plans: 'سجل خطط التوجيه الطلابي', disc: 'سجل الانضباط المدرسي', ach: 'سجل التحصيل الدراسي', ind: 'سجل جلسات التوجيه الفردي', grp: 'سجل جلسات التوجيه الجمعي' });
+Object.assign(SEC_FILE, { rights: 'ملف حماية حقوق المتعلمين', council: 'سجل المجلس الطلابي', plans: 'سجل خطط التوجيه الطلابي', disc: 'سجل الانضباط المدرسي', ach: 'سجل التحصيل الدراسي', ind: 'سجل جلسات التوجيه الفردي', grp: 'سجل جلسات التوجيه الجمعي' });
 const MCATS = { separation: 'انفصال الوالدين', orphan: 'اليتيمات', economic: 'الظروف الاقتصادية', health: 'الظروف الصحية', delayed: 'التأخر الدراسي', psych: 'الملاحظات النفسية', behavior: 'الملاحظات السلوكية', excellent: 'المتفوقات', gifted: 'الموهوبات' };
 const MSTAT = { active: 'قيد المتابعة', open: 'قيد المتابعة', closed: 'مغلقة', done: 'مغلقة' };
 const MPROG = { up: 'تحسن', same: 'ثابت', down: 'تراجع' };
@@ -3090,7 +3091,7 @@ function vFiles() {
   const pl = plans(); const cur = pl.map(x => ({ p: x, w: curWeek(x) })).find(x => x.w);
   const cs = S.mcases || []; const ind = mSessions('جلسة فردية').length;
   const stat = { plans: pl.length ? ar(pl.length) + ' خطة' : 'لا توجد خطط بعد', disc: ar(list('absence').length) + ' ملف غياب · ' + ar(list('daily').filter(r => /سلوك/.test(r.type)).length) + ' حالة سلوكية',
-    ach: ar(cs.filter(c => (c.cats || []).some(k => ['delayed', 'excellent', 'gifted'].includes(k))).length) + ' حالة', council: ar((myFile('council').meets || []).length) + ' اجتماع', ind: ar(ind) + ' جلسة', grp: ar(list('group').length + mSessions('جلسة جماعية').length) + ' لقاء' };
+    ach: ar(cs.filter(c => (c.cats || []).some(k => ['delayed', 'excellent', 'gifted'].includes(k))).length) + ' حالة', council: ar((myFile('council').meets || []).length) + ' اجتماع', rights: ar((myFile('rights').meets || []).length) + ' اجتماع', ind: ar(ind) + ' جلسة', grp: ar(list('group').length + mSessions('جلسة جماعية').length) + ' لقاء' };
   return `<div class="head"><h1><span class="dot"></span>ملفاتي</h1></div>
     <p class="lede">سجلاتك الرسمية في مكان واحد. كل سجل يتجمع لحاله من بيانات المنصة ومسار، وتقدرين تضيفين له صور أوراقك، وتطبعينه بغلاف وفهرس.</p>
     ${cur ? `<a class="fx-now" href="#files/${cur.p.id}/${cur.w.i}" style="--c:${FX.plans.c}"><span>هذا الأسبوع</span><b>الأسبوع ${ORD[cur.w.n]}: ${esc(cur.w.s.title || (cur.w.s.items || [])[0] || '')}</b><small>فتح الخطة الأسبوعية ←</small></a>` : ''}
@@ -3417,6 +3418,114 @@ document.addEventListener('click', async e => {
   if (d0.cnrole != null) { const R = ['عضوة', 'نائبة الرئيسة', 'أمينة المجلس']; await cnSave(d => { const m = d.members[+d0.cnrole]; m.role = R[(R.indexOf(m.role || 'عضوة') + 1) % R.length]; }); return rerender(); }
   if (d0.cnmtdel) { await cnSave(d => { d.meets = d.meets.filter(x => x.id !== d0.cnmtdel); }); toast('انحذف الاجتماع'); return rerender(); }
 });
+/* ═════════ ملف حماية حقوق المتعلمين ═════════ */
+const RT_C = '#1E7A8C';
+const RT_DEF = {
+  intro: 'حرصاً على توفير بيئة تعليمية آمنة ومحفّزة، أعدّت المدرسة هذا السجل لتنظيم جميع الأعمال والإجراءات المتعلقة بحقوق المتعلمة وحمايتها، بما يضمن سلامتها النفسية والاجتماعية والجسدية، ويعزز القيم الإيجابية والانضباط المدرسي، ويحقق جودة الحياة المدرسية.',
+  vision: 'بيئة مدرسية آمنة تحفظ حقوق المتعلمة وتدعم نموها النفسي والاجتماعي.',
+  mission: 'توفير منظومة تربوية متكاملة تُعنى بحماية المتعلمة وتعزيز الأمن النفسي والاجتماعي داخل المدرسة.',
+  goals: ['حماية المتعلمات من جميع أشكال الإيذاء والعنف والتنمر.', 'تعزيز قيم الاحترام والانتماء والتسامح.', 'توفير بيئة تعليمية آمنة نفسياً واجتماعياً.', 'رفع وعي الطالبات بحقوقهن وواجباتهن.', 'تحقيق الشراكة مع الأسرة في حماية المتعلمة.', 'تحسين جودة الحياة المدرسية.'],
+  team: [['', 'مديرة المدرسة', 'رئيسة الفريق'], ['', 'الموجهة الطلابية', 'مسؤولة الحماية والمتابعة'], ['', 'رائدة النشاط', 'تنفيذ البرامج التوعوية'], ['', 'منسقة الأمن والسلامة', 'متابعة الأمن والسلامة'], ['', 'معلمة', 'عضوة'], ['', 'ولية أمر', 'عضوة مشاركة']],
+  tasks: ['متابعة تطبيق حقوق المتعلمة.', 'استقبال البلاغات بسرية تامة.', 'دراسة الحالات ومعالجتها.', 'متابعة برامج التوعية والوقاية.', 'إعداد التقارير الدورية.', 'تعزيز الأمن النفسي والاجتماعي.', 'متابعة تنفيذ قواعد السلوك والمواظبة.'],
+  rights: ['الحق في التعلم في بيئة آمنة.', 'الحق في الاحترام وعدم التمييز.', 'الحق في الحماية من الإيذاء والتنمر.', 'الحق في الخصوصية والسرية.', 'الحق في الرعاية النفسية والاجتماعية.', 'الحق في المشاركة وإبداء الرأي.', 'الحق في التوجيه والإرشاد.'],
+  duties: ['الالتزام بالسلوك الحسن.', 'احترام المعلمات والزميلات.', 'المحافظة على الممتلكات العامة.', 'الالتزام بأنظمة المدرسة.', 'التعاون مع إدارة المدرسة.', 'الالتزام بالحضور والانضباط.'],
+  prev: ['تنفيذ برامج مكافحة التنمر.', 'تفعيل الإشراف اليومي.', 'نشر ثقافة الاحترام والتسامح.', 'التوعية بالسلامة الشخصية والرقمية.', 'تنفيذ برامج الصحة النفسية.', 'تعزيز الانتماء الوطني والقيم الإيجابية.', 'تفعيل الأنشطة الطلابية.', 'تدريب الطالبات على مهارات التواصل.'],
+  rem: ['استقبال البلاغات بسرية.', 'دراسة الحالة وتحليلها.', 'التواصل مع ولي الأمر.', 'تقديم الدعم النفسي والاجتماعي.', 'تطبيق قواعد السلوك والمواظبة.', 'متابعة الحالة حتى الإغلاق.', 'إحالة الحالات عند الحاجة.'],
+  beh: [['الاحترام', 'التنمر'], ['التعاون', 'العنف'], ['المحافظة على الممتلكات', 'التخريب'], ['الالتزام بالأنظمة', 'التجاوز اللفظي'], ['الانضباط', 'الإهمال']],
+  chan: [['الموجهة الطلابية', 'زيارة مباشرة'], ['مديرة المدرسة', 'موعد رسمي'], ['صندوق الشكاوى', 'داخل المدرسة'], ['الهاتف المدرسي', ''], ['البريد الإلكتروني', '']],
+  progs: [['مكافحة التنمر', 'الحد من التنمر', 'الطالبات', 'رائدة النشاط', '', ''], ['السلامة الشخصية', 'رفع الوعي الوقائي', 'الطالبات', 'منسقة الأمن والسلامة', '', ''], ['الاحترام المتبادل', 'تعزيز القيم', 'الطالبات', 'الموجهة الطلابية', '', ''], ['الأمن الرقمي', 'التوعية بالاستخدام الآمن', 'الطالبات', 'معلمة الحاسب', '', ''], ['الدعم النفسي', 'تعزيز الصحة النفسية', 'الطالبات', 'الموجهة الطلابية', '', '']]
+};
+const RT_TPL = [
+  { t: 'الاجتماع الأول (تأسيسي)', place: 'مكتب مديرة المدرسة', agenda: ['تشكيل اللجنة.', 'توزيع المهام.', 'اعتماد الخطة.', 'استعراض الأنظمة.'], recs: [['اعتماد اللجنة', 'الإدارة', 'أسبوع', 'المدرسة'], ['تنفيذ البرامج التوعوية', 'رائدة النشاط', 'مستمر', 'المدرسة'], ['متابعة الطالبات', 'المعلمات', 'مستمر', 'المدرسة']] },
+  { t: 'الاجتماع الثاني (متابعة)', place: 'مكتب الموجهة الطلابية', agenda: ['متابعة التطبيق.', 'تحليل النتائج.', 'دراسات الحالات.'], recs: [['استمرار البرامج التوعوية', 'رائدة النشاط', 'مستمر', 'المدرسة'], ['متابعة الحالات', 'الموجهة الطلابية', 'مستمر', 'المدرسة']] },
+  { t: 'متابعة البلاغات والحالات', place: 'مكتب الموجهة الطلابية', agenda: ['استعراض البلاغات الواردة خلال الفترة.', 'دراسة الحالات وما تم فيها من إجراءات.', 'الحالات التي تحتاج إحالة أو متابعة مع الأسرة.'], recs: [['متابعة الحالات المفتوحة حتى إغلاقها', 'الموجهة الطلابية', 'مستمر', 'المدرسة'], ['التواصل مع أسر الطالبات المعنيات', 'الموجهة الطلابية', 'أسبوع', 'المدرسة'], ['المحافظة على سرية البلاغات', 'فريق الحماية', 'مستمر', 'المدرسة']] },
+  { t: 'الوقاية من التنمر', place: 'مكتب مديرة المدرسة', agenda: ['مظاهر التنمر في البيئة المدرسية وأماكن حدوثه.', 'خطة التوعية بمكافحة التنمر.', 'تفعيل الإشراف في الفسحة وأوقات الانصراف.'], recs: [['تنفيذ برنامج توعوي عن التنمر', 'رائدة النشاط', 'أسبوعان', 'المدرسة'], ['تكثيف الإشراف في الفسحة والممرات', 'الإدارة', 'مستمر', 'المدرسة'], ['تفعيل صندوق البلاغات', 'الموجهة الطلابية', 'مستمر', 'المدرسة']] },
+  { t: 'السلامة الشخصية والأمن الرقمي', place: 'غرفة الاجتماعات', agenda: ['التوعية بالسلامة الشخصية وحماية الجسد.', 'مخاطر الأجهزة الذكية والألعاب الإلكترونية.', 'دور الأسرة في الاستخدام الآمن للتقنية.'], recs: [['تنفيذ برنامج السلامة الشخصية', 'منسقة الأمن والسلامة', 'أسبوعان', 'المدرسة'], ['نشر رسائل توعوية للأمهات عن الأمن الرقمي', 'الموجهة الطلابية', 'شهر', 'المدرسة'], ['تنفيذ درس توعوي عن الاستخدام الآمن', 'معلمة الحاسب', 'شهر', 'المدرسة']] },
+  { t: 'الدعم النفسي والاجتماعي', place: 'مكتب الموجهة الطلابية', agenda: ['حصر الطالبات المحتاجات لدعم نفسي أو اجتماعي.', 'برامج تعزيز الصحة النفسية.', 'التنسيق مع المعلمات في ملاحظة التغيرات السلوكية.'], recs: [['تقديم جلسات توجيه فردي وجمعي', 'الموجهة الطلابية', 'مستمر', 'المدرسة'], ['تنفيذ برنامج لتعزيز الصحة النفسية', 'الموجهة الطلابية', 'شهر', 'المدرسة'], ['إحالة الحالات التي تحتاج تدخلاً متخصصاً', 'الموجهة الطلابية', 'عند الحاجة', 'الجهة المختصة']] },
+  { t: 'الشراكة مع الأسرة', place: 'مكتب مديرة المدرسة', agenda: ['دور الأسرة في حماية حقوق المتعلمة.', 'آليات التواصل مع الأمهات.', 'التعريف بقنوات الإبلاغ للأسر.'], recs: [['إرسال رسائل توعوية للأمهات عن حقوق المتعلمة', 'الموجهة الطلابية', 'شهر', 'المدرسة'], ['عقد لقاء أو مجلس للأمهات', 'الإدارة', 'الفصل الدراسي', 'المدرسة'], ['نشر قنوات الإبلاغ للأسر', 'الموجهة الطلابية', 'أسبوع', 'المدرسة']] },
+  { t: 'قواعد السلوك والمواظبة', place: 'غرفة الاجتماعات', agenda: ['مراجعة تطبيق قواعد السلوك والمواظبة.', 'أبرز المخالفات السلوكية وإجراءاتها.', 'تعزيز السلوك الإيجابي وتكريم المتميزات.'], recs: [['التوعية بقواعد السلوك والمواظبة', 'الموجهة الطلابية', 'مستمر', 'المدرسة'], ['تطبيق الإجراءات وفق القواعد', 'الإدارة', 'مستمر', 'المدرسة'], ['تكريم الطالبات المتميزات سلوكياً', 'رائدة النشاط', 'شهري', 'المدرسة']] },
+  { t: 'قياس رضا المستفيدات', place: 'مكتب الموجهة الطلابية', agenda: ['إعداد استبانة رضا الطالبات والأمهات.', 'تحليل نتائج الاستبانة.', 'تحديد جوانب التحسين.'], recs: [['تطبيق الاستبانة على عينة من الطالبات والأمهات', 'الموجهة الطلابية', 'أسبوعان', 'المدرسة'], ['عرض النتائج على الفريق', 'الموجهة الطلابية', 'شهر', 'المدرسة'], ['إعداد خطة تحسين بناءً على النتائج', 'فريق الحماية', 'شهر', 'المدرسة']] },
+  { t: 'اجتماع ختامي (تقييم)', place: 'مكتب مديرة المدرسة', agenda: ['تقييم ما تحقق من أهداف الخطة.', 'مراجعة البلاغات والحالات وما تم فيها.', 'قياس أثر البرامج التوعوية.', 'مقترحات التحسين للعام القادم.'], recs: [['رفع تقرير ختامي بأعمال الفريق', 'الموجهة الطلابية', 'أسبوعان', 'المدرسة'], ['اعتماد مقترحات التحسين', 'الإدارة', 'نهاية العام', 'المدرسة']] }
+];
+const rights = () => { const d = myFile('rights'); const o = { ...RT_DEF, ...d, meets: d.meets || [] };
+  o.team = (d.team || RT_DEF.team).map(r => r.slice()); const nm = { 'مديرة المدرسة': SIGS[1][1], 'الموجهة الطلابية': SIGS[0][1] };
+  o.team.forEach(r => { if (!r[0] && nm[r[1]]) r[0] = nm[r[1]].replace(/^أ\.\s*/, ''); if (!r[0] && r[1] === 'رائدة النشاط') r[0] = 'عبير عبدالرحمن الدهري'; }); return o; };
+const rtSave = async fn => { const d = JSON.parse(JSON.stringify({ k: 'rights', ...myFile('rights') })); d.meets = d.meets || []; fn(d); await saveDoc('myfile-rights', 'myfile', d); };
+const rtMeets = () => rights().meets.slice().sort((a, b) => (a.no || 0) - (b.no || 0));
+const rtSig = () => `<div class="sigs" style="grid-template-columns:1fr"><div>مديرة المدرسة${SIGN().sigP ? `<img class="sigimg" data-img="${esc(SIGN().sigP)}" alt="">` : '<span></span>'}<i>${esc(SIGS[1][1])}</i></div>${SIGN().stamp ? `<img class="stampimg" data-img="${esc(SIGN().stamp)}" alt="">` : ''}</div>`;
+function rtPages() { const c = rights(); const tbl = (h, rows, w) => `<table><thead><tr>${h.map((x, i) => `<th${w && w[i] ? ` style="width:${w[i]}"` : ''}>${x}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${r.map(x => `<td>${esc(x || '')}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+  return {
+    intro: `<div class="a4">${repHead('مقدمة')}<div class="boxes"><div class="box full" style="text-align:center"><p style="font-weight:700;margin-bottom:8px">بسم الله الرحمن الرحيم</p><p style="font-size:1.12em;line-height:2.1">${esc(c.intro)}</p><p style="margin-top:14px;font-weight:700">والله ولي التوفيق</p></div></div>${rtSig()}</div>`,
+    vision: `<div class="a4">${repHead('الرؤية والرسالة والأهداف')}<table class="pinfo-t"><tbody><tr><th>المجال</th><td>المجال الأول: الإدارة المدرسية</td><th>المعيار</th><td>المعيار الخامس: حقوق المتعلم وحمايته</td></tr></tbody></table>
+      <div class="boxes"><div class="box full"><h4>الرؤية</h4><p>${esc(c.vision)}</p></div><div class="box full"><h4>الرسالة</h4><p>${esc(c.mission)}</p></div><div class="box full"><h4>الأهداف</h4>${dcOl(c.goals)}</div></div>${repSigs()}</div>`,
+    team: `<div class="a4">${repHead('تشكيل فريق حماية المتعلم')}<table><thead><tr><th style="width:28px">م</th><th>الاسم</th><th style="width:140px">الوظيفة</th><th style="width:150px">المهمة</th><th style="width:100px">التوقيع</th></tr></thead><tbody>${c.team.map((r, i) => `<tr><td>${ar(i + 1)}</td><td>${esc(r[0] || '')}</td><td>${esc(r[1])}</td><td>${esc(r[2])}</td><td></td></tr>`).join('')}</tbody></table>
+      <div class="boxes"><div class="box full"><h4>مهام فريق الحماية</h4>${dcOl(c.tasks)}</div></div>${rtSig()}</div>`,
+    rights: `<div class="a4">${repHead('حقوق المتعلم وواجباته')}<div class="boxes"><div class="box full"><h4>حقوق المتعلمة وحمايتها</h4>${dcOl(c.rights)}</div><div class="box full"><h4>واجبات المتعلمة</h4>${dcOl(c.duties)}</div></div>${repSigs()}</div>`,
+    proc: `<div class="a4">${repHead('الإجراءات الوقائية والعلاجية')}<div class="boxes"><div class="box full"><h4>الإجراءات الوقائية لحماية المتعلمة</h4>${dcOl(c.prev)}</div><div class="box full"><h4>الإجراءات العلاجية</h4>${dcOl(c.rem)}</div></div>${repSigs()}</div>`,
+    rules: `<div class="a4">${repHead('قواعد السلوك وقنوات الإبلاغ')}<h4 class="hph">قواعد السلوك والانضباط</h4>${tbl(['السلوك الإيجابي', 'السلوك المخالف'], c.beh)}<h4 class="hph" style="margin-top:14px">قنوات الإبلاغ</h4>${tbl(['القناة', 'وسيلة التواصل'], c.chan.map(r => [r[0], r[1] || '................']))}${repSigs()}</div>`,
+    progs: `<div class="a4">${repHead('البرامج والأنشطة التوعوية')}<table><thead><tr><th style="width:28px">م</th><th>البرنامج</th><th>الهدف</th><th style="width:80px">الفئة المستهدفة</th><th style="width:110px">المنفذة</th><th style="width:105px">التاريخ</th><th style="width:90px">الأدلة</th></tr></thead><tbody>${c.progs.map((r, i) => `<tr><td>${ar(i + 1)}</td>${r.map(x => `<td>${esc(x || '')}</td>`).join('')}</tr>`).join('')}</tbody></table>${repSigs()}</div>`
+  };
+}
+function rtMeetPage(m) { const c = rights(); const ord = CN_ORD[m.no] || ar(m.no); const day = m.date ? hpDay(m.date) : '';
+  return `<div class="a4">${repHead('محضر الاجتماع ' + ord + (m.kind ? ' (' + m.kind + ')' : '') + ' لفريق حماية حقوق المتعلمين')}<table class="pinfo-t"><tbody><tr><th>مقر الاجتماع</th><td>${esc(m.place || '')}</td><th>موعد الاجتماع</th><td>${esc(day)} ${esc(hij(m.date))}${m.from ? ' · ' + esc(t12(m.from)) : ''}</td></tr><tr><th>الفئة المستهدفة</th><td>فريق حماية حقوق المتعلمين</td><th>الحاضرات</th><td>${ar(m.count || c.team.length)}</td></tr></tbody></table>
+    <div class="boxes"><div class="box full"><h4>جدول أعمال الاجتماع</h4>${dcOl(m.agenda || [])}</div></div>
+    <p class="small" style="margin:8px 0 4px">إنه في تمام الساعة (${esc(m.from ? t12(m.from) : '........')}) يوم ${esc(day || '........')} الموافق ${esc(hij(m.date))} تمت التوصيات بالآتي:</p>
+    <table><thead><tr><th style="width:28px">م</th><th>التوصية</th><th style="width:120px">المسؤولة</th><th style="width:80px">المدة</th><th style="width:80px">الجهة</th></tr></thead><tbody>${(m.recs || []).map((r, i) => `<tr><td>${ar(i + 1)}</td><td>${esc(r[0] || '')}</td><td>${esc(r[1] || '')}</td><td>${esc(r[2] || '')}</td><td>${esc(r[3] || '')}</td></tr>`).join('')}</tbody></table>
+    <div class="boxes"><div class="box full"><h4>ما لم ينفذ من التوصيات وأسباب عدم التنفيذ</h4><p>${esc(m.unmet || 'لا يوجد.')}</p></div></div>
+    <p class="small" style="margin:6px 0">وانتهى الاجتماع في تمام الساعة (${esc(m.to ? t12(m.to) : '........')}) بالشكر لجميع الحاضرات.</p>
+    <table><thead><tr><th>الاسم</th><th style="width:140px">الوصف الوظيفي</th><th style="width:130px">العمل المكلفة به</th><th style="width:100px">التوقيع</th></tr></thead><tbody>${c.team.filter(r => r[1] !== 'ولية أمر').map((r, i) => `<tr><td>${esc(r[0] || '')}</td><td>${esc(r[1])}</td><td>${i === 0 ? 'رئيسة اللجنة' : i === 1 ? 'منسقة اللجنة' : 'عضوة'}</td><td></td></tr>`).join('')}</tbody></table>${rtSig()}</div>`;
+}
+function rtPanel() { const c = rights(); const M = rtMeets(); const have = M.map(m => m.tpl);
+  return `<section class="panel" style="--c:${RT_C}"><div class="head"><h3>الفريق والمحتوى</h3><span class="sp"></span><button class="btn sm" data-rtteam="1">أسماء الفريق</button><button class="btn sm" data-rtedit="1">تعديل المحتوى</button><button class="btn sm" data-rtprog="1">البرامج وقنوات الإبلاغ</button></div>
+    <div class="fx-rows">${c.team.map(r => `<div><small>${esc(r[2])}</small><b>${esc(r[0] || '— اكتبي الاسم —')}</b><span>${esc(r[1])}</span></div>`).join('')}</div></section>
+  <section class="panel" style="--c:${RT_C}"><div class="head"><h3>اجتماعات الفريق</h3><span class="tiny muted">${ar(M.length)}</span><span class="sp"></span>${[0, 1].map(i => have.includes(i) ? '' : `<button class="btn sm" data-rtmeet="new:${i}">＋ ${esc(RT_TPL[i].t)}</button>`).join('')}<button class="btn sm primary" data-rtmeet="new" style="background:${RT_C};border-color:${RT_C}">＋ اجتماع (اختاري موضوع)</button></div>
+    ${M.length ? `<div class="fx-rows act">${M.map(m => `<div><small>${esc(hij(m.date))}</small><b>الاجتماع ${esc(CN_ORD[m.no] || ar(m.no))}</b><span>${esc(m.kind || '')}</span><span class="pacts" style="position:static;display:inline-flex;gap:4px"><button class="btn sm" data-rtrep="${esc(m.id)}">المحضر</button><button class="btn sm ghost" data-rtmeet="${esc(m.id)}">تعديل</button><button class="btn sm ghost" data-rtmdel="${esc(m.id)}" aria-label="حذف">✕</button></span></div>`).join('')}</div>` : '<p class="small muted">أضيفي الاجتماع الأول والثاني من الأزرار الجاهزة، وعدلي التاريخ بس.</p>'}</section>`;
+}
+function rtMeetForm(id) { const c = rights(); const isNew = String(id).startsWith('new'); const ti = isNew && id.includes(':') ? +id.split(':')[1] : -1; const T = ti >= 0 ? RT_TPL[ti] : null;
+  const m = isNew ? { no: Math.max(0, ...c.meets.map(x => x.no || 0)) + 1, date: todayH(), from: '09:00', to: '09:45', place: T ? T.place : 'مكتب مديرة المدرسة', kind: T ? T.t.replace(/^.*\((.*)\)$/, '$1') : '', agenda: T ? T.agenda : [], recs: T ? T.recs : [], unmet: '', count: c.team.length - 1, tpl: ti >= 0 ? ti : null } : c.meets.find(x => x.id === id);
+  if (!m) return; const L = a => (a || []).join('\n');
+  const bg = openSheet((isNew ? 'الاجتماع ' : 'تعديل الاجتماع ') + (CN_ORD[m.no] || ar(m.no)), `<div class="form">
+    <div class="f"><span>التاريخ</span>${hdInput('rm_d', m.date)}</div><label class="f"><span>عدد الحاضرات</span><input id="rm_c" type="number" min="1" value="${esc(m.count)}"></label>
+    <label class="f"><span>بداية الاجتماع</span><input id="rm_f" type="time" value="${esc(m.from || '')}"></label><label class="f"><span>نهاية الاجتماع</span><input id="rm_t" type="time" value="${esc(m.to || '')}"></label>
+    <label class="f full"><span>المقر</span><input id="rm_p" value="${esc(m.place || '')}"></label><div class="presets full">${['مكتب مديرة المدرسة', 'مكتب الموجهة الطلابية', 'غرفة الاجتماعات'].map(t => `<button type="button" data-rmplace="${t}">${t}</button>`).join('')}</div>
+    <div class="f full"><span>اختاري موضوع الاجتماع، وتنعبى البنود والتوصيات لحالها</span></div><div class="presets full">${RT_TPL.map((t, i) => `<button type="button" data-rmtpl="${i}">${esc(t.t)}</button>`).join('')}</div>
+    <label class="f full"><span>موضوع الاجتماع</span><input id="rm_k" value="${esc(m.kind || '')}" placeholder="اختاري من فوق أو اكتبي"></label>
+    <label class="f full"><span>جدول الأعمال (كل بند في سطر)</span><textarea id="rm_a" style="min-height:90px">${esc(L(m.agenda))}</textarea></label>
+    <label class="f full"><span>التوصيات (كل توصية في سطر: التوصية | المسؤولة | المدة | الجهة)</span><textarea id="rm_r" style="min-height:100px">${esc((m.recs || []).map(r => r.join(' | ')).join('\n'))}</textarea></label>
+    <label class="f full"><span>ما لم ينفذ من التوصيات وأسبابه</span><input id="rm_u" value="${esc(m.unmet || '')}" placeholder="لا يوجد"></label></div>
+    <div class="toolbar"><button class="btn primary" type="submit">حفظ</button></div>`,
+    async f => { const v = s0 => f.querySelector(s0).value.trim(); const lines = s0 => v(s0).split('\n').map(x => x.replace(/^\s*[\d٠-٩]+\s*[-.)]\s*/, '').trim()).filter(Boolean);
+      const row = { ...m, id: isNew ? uid('rtm') : m.id, date: readHD(f, 'rm_d'), count: v('#rm_c'), from: v('#rm_f'), to: v('#rm_t'), place: v('#rm_p'), kind: v('#rm_k'), agenda: lines('#rm_a'), recs: lines('#rm_r').map(l => l.split(/\s*\|\s*/)), unmet: v('#rm_u') };
+      await rtSave(d => { const i = d.meets.findIndex(x => x.id === row.id); if (i >= 0) d.meets[i] = row; else d.meets.push(row); }); toast('انحفظ الاجتماع'); }, `--c:${RT_C};--cs:#E5F2F4`);
+  bg.addEventListener('click', e => { const b = e.target.closest('[data-rmplace],[data-rmtpl]'); if (!b) return; e.preventDefault();
+    if (b.dataset.rmplace) { bg.querySelector('#rm_p').value = b.dataset.rmplace; return; }
+    const t = RT_TPL[+b.dataset.rmtpl]; bg.querySelector('#rm_p').value = t.place; bg.querySelector('#rm_k').value = /\(/.test(t.t) ? t.t.replace(/^.*\((.*)\)$/, '$1') : t.t; bg.querySelectorAll('[data-rmtpl]').forEach(z => z.setAttribute('aria-pressed', String(z === b))); bg.querySelector('#rm_a').value = t.agenda.join('\n'); bg.querySelector('#rm_r').value = t.recs.map(r => r.join(' | ')).join('\n'); });
+}
+function rtTeamForm() { const c = rights();
+  openSheet('أسماء فريق حماية المتعلم', `<div class="form">${c.team.map((r, i) => `<label class="f"><span>${esc(r[1])} <small class="muted">(${esc(r[2])})</small></span><input data-rtn="${i}" value="${esc(r[0] || '')}"></label>`).join('')}</div>
+    <div class="toolbar"><button class="btn primary" type="submit">حفظ</button></div>`,
+    async f => { const T = c.team.map((r, i) => [f.querySelector(`[data-rtn="${i}"]`).value.trim(), r[1], r[2]]); await rtSave(d => { d.team = T; }); toast('انحفظت الأسماء'); }, `--c:${RT_C};--cs:#E5F2F4`);
+}
+function rtEditForm() { const c = rights(); const L = a => (a || []).join('\n');
+  const F = [['intro', 'المقدمة', 0], ['vision', 'الرؤية', 0], ['mission', 'الرسالة', 0], ['goals', 'الأهداف', 1], ['tasks', 'مهام فريق الحماية', 1], ['rights', 'حقوق المتعلمة', 1], ['duties', 'واجبات المتعلمة', 1], ['prev', 'الإجراءات الوقائية', 1], ['rem', 'الإجراءات العلاجية', 1]];
+  openSheet('محتوى ملف حماية حقوق المتعلمين', `<p class="small muted">القوائم: كل بند في سطر.</p><div class="form">${F.map(([k, t, l]) => `<label class="f full"><span>${t}</span><textarea data-rte="${k}" style="min-height:${l ? 110 : 60}px">${esc(l ? L(c[k]) : c[k])}</textarea></label>`).join('')}</div>
+    <div class="toolbar"><button class="btn primary" type="submit">حفظ</button></div>`,
+    async f => { const o = {}; F.forEach(([k, , l]) => { const v = f.querySelector(`[data-rte="${k}"]`).value.trim(); o[k] = l ? v.split('\n').map(x => x.trim()).filter(Boolean) : v; }); await rtSave(d => Object.assign(d, o)); toast('انحفظ'); }, `--c:${RT_C};--cs:#E5F2F4`);
+}
+function rtProgForm() { const c = rights(); const J = R => R.map(r => r.join(' | ')).join('\n');
+  openSheet('البرامج وقواعد السلوك وقنوات الإبلاغ', `<div class="form">
+    <label class="f full"><span>البرامج والأنشطة التوعوية (البرنامج | الهدف | الفئة | المنفذة | التاريخ | الأدلة)</span><textarea id="rp_g" style="min-height:130px">${esc(J(c.progs))}</textarea></label>
+    <label class="f full"><span>قواعد السلوك (السلوك الإيجابي | السلوك المخالف)</span><textarea id="rp_b" style="min-height:100px">${esc(J(c.beh))}</textarea></label>
+    <label class="f full"><span>قنوات الإبلاغ (القناة | وسيلة التواصل) — اكتبي رقم هاتف المدرسة وبريدها</span><textarea id="rp_c" style="min-height:100px">${esc(J(c.chan))}</textarea></label></div>
+    <div class="toolbar"><button class="btn primary" type="submit">حفظ</button></div>`,
+    async f => { const P = s0 => f.querySelector(s0).value.split('\n').map(x => x.trim()).filter(Boolean).map(l => l.split(/\s*\|\s*/)); await rtSave(d => { d.progs = P('#rp_g'); d.beh = P('#rp_b'); d.chan = P('#rp_c'); }); toast('انحفظ'); }, `--c:${RT_C};--cs:#E5F2F4`);
+}
+document.addEventListener('click', async e => {
+  const b = e.target.closest('[data-rtteam],[data-rtedit],[data-rtprog],[data-rtmeet],[data-rtrep],[data-rtmdel]'); if (!b || b.closest('#sheetbg')) return; e.preventDefault(); const d0 = b.dataset;
+  if (d0.rtteam) return rtTeamForm(); if (d0.rtedit) return rtEditForm(); if (d0.rtprog) return rtProgForm(); if (d0.rtmeet) return rtMeetForm(d0.rtmeet);
+  if (d0.rtrep) { const m = rights().meets.find(x => x.id === d0.rtrep); if (m) openReport(rtMeetPage(m), 'محضر-حماية-حقوق-المتعلمين-' + (CN_ORD[m.no] || m.no), RT_C); return; }
+  if (d0.rtmdel) { if (!confirm('أحذف الاجتماع؟')) return; await rtSave(d => { d.meets = d.meets.filter(x => x.id !== d0.rtmdel); }); toast('انحذف الاجتماع'); return rerender(); }
+});
 /* ── خطط الأسابيع والمناسبات (ملف الانضباط) ── */
 const HP_TYPES = ['توعوي صحي', 'قيمي سلوكي', 'مهاري إبداعي', 'ثقافي فني', 'احتفالي ترفيهي', 'وطني', 'ديني', 'رياضي', 'تحفيزي', 'توعوي أمني'];
 const HP_TITLES = ['خطة أسبوع ما قبل إجازة الخريف', 'خطة أسبوع ما قبل إجازة منتصف العام', 'خطة أسبوع ما قبل إجازة الربيع', 'خطة أسبوع ما قبل إجازة عيد الفطر', 'خطة أسبوع ما قبل إجازة عيد الأضحى', 'خطة أسبوع ما بعد الإجازة'];
@@ -3584,12 +3693,12 @@ const QRMini = (() => {
 })();
 
 /* ═════════ أكواد العرض: روابط الملفات الرقمية (Drive) في لوحة QR للطباعة ═════════ */
-const QR_DEF = [['plans', 'سجل خطط التوجيه الطلابي', 'الخطة الفصلية والخطط الأسبوعية'], ['disc', 'سجل الانضباط المدرسي', 'لجنة الانضباط، الغياب، السلوك، التكريم'], ['ach', 'سجل التحصيل الدراسي', 'التأخر الدراسي والمتفوقات والموهوبات'], ['ind', 'سجل جلسات التوجيه الفردي', 'الجلسات الفردية مرتبة بالتاريخ'], ['grp', 'سجل جلسات التوجيه الجمعي', 'لقاءات التوجيه الجمعي والجلسات الجماعية'], ['council', 'سجل المجلس الطلابي', 'التشكيل والأهداف ومحاضر الاجتماعات'], ['prog', 'البرامج والفعاليات', 'خطط البرامج وتقارير التنفيذ والشواهد'], ['vals', 'تعزيز القيم', 'خطة القيم وتقاريرها'], ['fam', 'علاقة الأسرة بالمدرسة', 'التواصل مع أولياء الأمور والمجالس'], ['com', 'لجنة التوجيه الطلابي', 'قرار التشكيل والمحاضر']];
+const QR_DEF = [['rights', 'ملف حماية حقوق المتعلمين', 'فريق الحماية والإجراءات والاجتماعات'], ['plans', 'سجل خطط التوجيه الطلابي', 'الخطة الفصلية والخطط الأسبوعية'], ['disc', 'سجل الانضباط المدرسي', 'لجنة الانضباط، الغياب، السلوك، التكريم'], ['ach', 'سجل التحصيل الدراسي', 'التأخر الدراسي والمتفوقات والموهوبات'], ['ind', 'سجل جلسات التوجيه الفردي', 'الجلسات الفردية مرتبة بالتاريخ'], ['grp', 'سجل جلسات التوجيه الجمعي', 'لقاءات التوجيه الجمعي والجلسات الجماعية'], ['council', 'سجل المجلس الطلابي', 'التشكيل والأهداف ومحاضر الاجتماعات'], ['prog', 'البرامج والفعاليات', 'خطط البرامج وتقارير التنفيذ والشواهد'], ['vals', 'تعزيز القيم', 'خطة القيم وتقاريرها'], ['fam', 'علاقة الأسرة بالمدرسة', 'التواصل مع أولياء الأمور والمجالس'], ['com', 'لجنة التوجيه الطلابي', 'قرار التشكيل والمحاضر']];
 const QR_COL = { plans: '#0E7F7B', disc: '#C9532A', ach: '#1F6FB2', ind: '#6A4BC4', grp: '#2E7D4F', council: '#B5458A', prog: '#0E7F7B', vals: '#2E7D4F', fam: '#B4472B', com: '#1F6FB2' };
 const qrItems = () => { const d = myFile('qr'); const saved = d.items || []; const base = QR_DEF.map(([k, t, sub]) => ({ k, t, sub, url: '', ...(saved.find(x => x.k === k) || {}) })); return base.concat(saved.filter(x => !QR_DEF.some(z => z[0] === x.k))); };
 const qrOk = u => /^https?:\/\/\S+$/.test(String(u || '').trim());
 /* كود الملف يفتح السجل الحي من المنصة (بتسجيل دخول) إذا ما فيه رابط Drive */
-const QR_VIEW = { plans: 'plans', disc: 'disc', ach: 'ach', ind: 'ind', grp: 'grp', council: 'council', prog: 'programs', vals: 'values', fam: 'family' };
+const QR_VIEW = { rights: 'rights', plans: 'plans', disc: 'disc', ach: 'ach', ind: 'ind', grp: 'grp', council: 'council', prog: 'programs', vals: 'values', fam: 'family' };
 const viewURL = k => location.origin + location.pathname + '?view=' + k;
 const qrLink = x => QR_VIEW[x.k] ? viewURL(x.k) : qrOk(x.url) ? x.url.trim() : '';
 function qrPanel() { const L = qrItems();
@@ -3763,6 +3872,10 @@ function fxParts(sec) {
     const pr = list('program').filter(p => /تربوي|تحصيل|دافعية|الاختبار/.test((p.domain || '') + ' ' + (p.title || '')));
     if (pr.length) { P.push({ t: 'برامج رفع التحصيل', div: 1 }); pr.forEach(p => P.push({ t: p.title, sub: 1, h: () => p.status === 'منفذ' || p.status === 'قيد التنفيذ' ? progReport(p) : progPlanReport(p) })); }
     att();
+  } else if (sec === 'rights') { const R = rtPages(); P.push({ t: 'مقدمة', h: () => R.intro }); P.push({ t: 'حقوق المتعلم وحمايته', div: 1 }); P.push({ t: 'الرؤية والرسالة والأهداف', h: () => R.vision });
+    P.push({ t: 'تشكيل فريق حماية المتعلم ومهامه', h: () => R.team }); P.push({ t: 'حقوق المتعلم وواجباته', h: () => R.rights }); P.push({ t: 'الإجراءات الوقائية والعلاجية', h: () => R.proc });
+    const M = rtMeets(); if (M.length) { P.push({ t: 'الاجتماعات', div: 1 }); M.forEach(m => P.push({ t: 'الاجتماع ' + (CN_ORD[m.no] || ar(m.no)) + (m.kind ? ' (' + m.kind + ')' : ''), sub: 1, h: () => rtMeetPage(m) })); }
+    P.push({ t: 'قواعد السلوك وقنوات الإبلاغ', h: () => R.rules }); P.push({ t: 'البرامج والأنشطة التوعوية', div: 1 }); P.push({ t: 'البرامج والأنشطة التوعوية', h: () => R.progs });
   } else if (sec === 'council') { P.push({ t: 'تشكيل المجلس الطلابي وأهدافه', h: () => councilPages().p1 }); P.push({ t: 'مهام المجلس الطلابي', h: () => councilPages().p2 });
     P.push({ t: 'مراحل العمل والمواضيع المقترحة', h: () => councilPages().p3 }); P.push({ t: 'أعضاء المجلس الطلابي', h: () => councilPages().p4 });
     const M = councilMeets(); if (M.length) { P.push({ t: 'محاضر الاجتماعات', div: 1 }); M.forEach(m => P.push({ t: 'الاجتماع ' + (CN_ORD[m.no] || ar(m.no)) + ': ' + (m.topic || ''), sub: 1, h: () => councilMeetPage(m) })); }
@@ -3775,7 +3888,7 @@ function fxParts(sec) {
 function vFile(k) {
   const v = FX[k]; if (k === 'plans') return vPlans();
   const parts = fxParts(k).filter(p => !p.div); const ph = myFile(k).photos || [];
-  const needM = k !== 'disc' && k !== 'council';
+  const needM = k !== 'disc' && k !== 'council' && k !== 'rights';
   return `<a class="btn ghost" href="#files" style="align-self:flex-start">→ ملفاتي</a>
     <div class="head"><h1><span class="dot" style="background:${v.c}"></span>${esc(v.t)}</h1><span class="sp"></span><button class="btn primary" data-fxbin="${k}" style="background:${v.c};border-color:${v.c}">طباعة السجل كامل</button></div>
     <p class="lede">${esc(v.d)} السجل كامل يطلع بغلاف وفهرس وأرقام صفحات.</p>
@@ -3783,6 +3896,7 @@ function vFile(k) {
     ${needM && !S.mloading && !(S.mcases || []).length ? '<p class="small muted">ما لقيت حالات في مسار. إذا عندك حالات، افتحي مسار مرة وارجعي هنا.</p>' : ''}
     ${k === 'ind' || k === 'grp' ? xsPanel(k) : ''}
     ${k === 'council' ? councilPanel() : ''}
+    ${k === 'rights' ? rtPanel() : ''}
     ${k === 'disc' ? `<section class="panel" style="--c:${v.c}"><div class="head"><h3>لجنة الانضباط المدرسي</h3><span class="sp"></span><button class="btn sm" data-dcedit="1">تعديل بيانات اللجنة</button></div><p class="small muted">قرار التشكيل، والأهداف والمهام، والاجتماعات، والخطة الإجرائية: تطلع في أول السجل. اضغطي على أي وحدة تحت لعرضها وطباعتها.</p>${dcSigPanel()}</section>${hpPanel()}` : ''}
     ${fxPreview(k)}
     <section class="panel" style="--c:${v.c}"><div class="head"><h3>محتوى السجل</h3><span class="tiny muted">${ar(parts.length)} جزء</span></div>
@@ -4785,7 +4899,7 @@ document.addEventListener('click', async e => {
 });
 
 /* ═════════ وضع العرض: الكود يفتح السجل الحي للعرض بس ═════════ */
-const VIEW_T = { plans: 'سجل خطط التوجيه الطلابي', disc: 'سجل الانضباط المدرسي', ach: 'سجل التحصيل الدراسي', ind: 'سجل جلسات التوجيه الفردي', grp: 'سجل جلسات التوجيه الجمعي', council: 'سجل المجلس الطلابي', programs: 'برامج التوجيه الطلابي', values: 'تعزيز السلوك الإيجابي', family: 'علاقة الأسرة بالمدرسة' };
+const VIEW_T = { rights: 'ملف حماية حقوق المتعلمين', plans: 'سجل خطط التوجيه الطلابي', disc: 'سجل الانضباط المدرسي', ach: 'سجل التحصيل الدراسي', ind: 'سجل جلسات التوجيه الفردي', grp: 'سجل جلسات التوجيه الجمعي', council: 'سجل المجلس الطلابي', programs: 'برامج التوجيه الطلابي', values: 'تعزيز السلوك الإيجابي', family: 'علاقة الأسرة بالمدرسة' };
 /* نسخة العرض العامة: السجل نفسه بأسماء مختصرة (أول الحروف)، بدون أرقام جوالات ولا صور ولا تواقيع ولا ختم.
    تنحدث تلقائي بعد كل إدخال، والكود يفتحها بدون تسجيل دخول. */
 const pubSigIds = () => { const g = SIGN(); const ids = new Set([g.sigC, g.sigP, g.stamp].filter(Boolean));

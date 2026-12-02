@@ -4392,7 +4392,7 @@ async function drawCertCanvas(o) {
   sig(W - 560, SIGS[1][0], SIGS[1][1]); sig(560, SIGS[0][0], SIGS[0][1]);
   { const g = SIGN(); const put = (im, cx, cy, mh, mw, rot, a) => { if (!im) return; const r = Math.min(mh / im.height, mw / im.width); const w = im.width * r, h = im.height * r; x.save(); x.globalAlpha = a || 1; x.translate(cx, cy); x.rotate(rot || 0); x.drawImage(im, -w / 2, -h / 2, w, h); x.restore(); };
     const [iC, iP, iS0] = await Promise.all([g.sigC && loadImgEl(g.sigC), g.sigP && loadImgEl(g.sigP), g.stamp && loadImgEl(g.stamp)]); const iS = iS0 && trimImg(iS0);
-    put(iP, W - 560, 1238, 90, 330); put(iC, 560, 1238, 90, 330); if (iS) { /* عرض الختم ٥٫٣ سم بالضبط في ورقة A4 بالعرض (٢٩٫٧ سم = ٢٠٠٠ نقطة) */ const sw = Math.round(5.3 / 29.7 * W), sh = sw * iS.height / iS.width; const cy = Math.min(hideSeal ? 1200 : 1262, H - 40 - sh / 2); put(iS, W / 2, cy, sh, sw, 0, .9); } }
+    put(iP, W - 560, 1238, 90, 330); put(iC, 560, 1238, 90, 330); if (iS) { /* عرض الختم ٥٫٣ سم بالضبط في ورقة A4 بالعرض (٢٩٫٧ سم = ٢٠٠٠ نقطة) */ const sw = Math.round(5.3 / 29.7 * W), sh = sw * iS.height / iS.width; const cy = Math.min(hideSeal ? 1200 : 1262, H - 40 - sh / 2); /* حتى لو التصميم مصغّر، الختم يبقى بمقاسه الحقيقي */ const P0 = x.getTransform().transformPoint(new DOMPoint(W / 2, cy)); x.save(); x.setTransform(1, 0, 0, 1, 0, 0); put(iS, P0.x, Math.min(P0.y, H - 24 - sh / 2), sh, sw, 0, .9); x.restore(); } }
   if (CB) x.restore();
   return c;
 }

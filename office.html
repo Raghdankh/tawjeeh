@@ -3029,10 +3029,11 @@ const FX = {
   ind: { t: 'سجل جلسات التوجيه الفردي', d: 'كل الجلسات الفردية المسجلة في حالات مسار، مرتبة بالتاريخ.', c: '#6A4BC4', ic: '<circle cx="12" cy="8" r="3.5"/><path d="M5 20c0-3.9 3.1-7 7-7s7 3.1 7 7"/>' },
   council: { t: 'سجل المجلس الطلابي', d: 'تشكيل المجلس وأهدافه ومهامه وأعضاؤه، ومحاضر اجتماعاته.', c: '#B5458A', ic: '<path d="M4 20v-1.5C4 16 6 14.5 8.5 14.5S13 16 13 18.5V20"/><circle cx="8.5" cy="9" r="3"/><path d="M14 4h6v6h-3l-2 2v-2h-1z"/>' },
   grp: { t: 'سجل جلسات التوجيه الجمعي', d: 'لقاءات التوجيه الجمعي في البرامج، والجلسات الجماعية في مسار.', c: '#2E7D4F', ic: '<circle cx="8" cy="8" r="3"/><circle cx="16" cy="8" r="3"/><path d="M2.5 19c0-3.2 2.5-5.5 5.5-5.5s5.5 2.3 5.5 5.5M10.5 19c0-3.2 2.5-5.5 5.5-5.5s5.5 2.3 5.5 5.5"/>' },
-  rights: { t: 'ملف حماية حقوق المتعلمين', d: 'فريق الحماية، الحقوق والواجبات، الإجراءات الوقائية والعلاجية، الاجتماعات، قواعد السلوك وقنوات الإبلاغ، والبرامج التوعوية.', c: '#1E7A8C', ic: '<path d="M12 3 4 6v6c0 4.5 3.4 8 8 9 4.6-1 8-4.5 8-9V6z"/><circle cx="12" cy="10" r="2.4"/><path d="M8.3 16c.8-1.7 2.1-2.6 3.7-2.6s2.9.9 3.7 2.6"/>' }
+  rights: { t: 'ملف حماية حقوق المتعلمين', d: 'فريق الحماية، الحقوق والواجبات، الإجراءات الوقائية والعلاجية، الاجتماعات، قواعد السلوك وقنوات الإبلاغ، والبرامج التوعوية.', c: '#1E7A8C', ic: '<path d="M12 3 4 6v6c0 4.5 3.4 8 8 9 4.6-1 8-4.5 8-9V6z"/><circle cx="12" cy="10" r="2.4"/><path d="M8.3 16c.8-1.7 2.1-2.6 3.7-2.6s2.9.9 3.7 2.6"/>' },
+  gcom: { t: 'لجنة التوجيه الطلابي', d: 'قرار تشكيل اللجنة وأعضاؤها، وأهدافها ومهامها، ومحاضر اجتماعاتها الدورية.', c: '#3B6E3A', ic: '<circle cx="12" cy="7" r="2.6"/><circle cx="5.5" cy="10" r="2.1"/><circle cx="18.5" cy="10" r="2.1"/><path d="M7.5 19c0-2.6 2-4.6 4.5-4.6s4.5 2 4.5 4.6"/><path d="M2.5 18c0-1.9 1.3-3.4 3-3.6M21.5 18c0-1.9-1.3-3.4-3-3.6"/>' }
 };
 Object.entries(FX).forEach(([k, v]) => { SEC_COL[k] = v.c; });
-Object.assign(SEC_FILE, { rights: 'ملف حماية حقوق المتعلمين', council: 'سجل المجلس الطلابي', plans: 'سجل خطط التوجيه الطلابي', disc: 'سجل الانضباط المدرسي', ach: 'سجل التحصيل الدراسي', ind: 'سجل جلسات التوجيه الفردي', grp: 'سجل جلسات التوجيه الجمعي' });
+Object.assign(SEC_FILE, { gcom: 'لجنة التوجيه الطلابي', rights: 'ملف حماية حقوق المتعلمين', council: 'سجل المجلس الطلابي', plans: 'سجل خطط التوجيه الطلابي', disc: 'سجل الانضباط المدرسي', ach: 'سجل التحصيل الدراسي', ind: 'سجل جلسات التوجيه الفردي', grp: 'سجل جلسات التوجيه الجمعي' });
 const MCATS = { separation: 'انفصال الوالدين', orphan: 'اليتيمات', economic: 'الظروف الاقتصادية', health: 'الظروف الصحية', delayed: 'التأخر الدراسي', psych: 'الملاحظات النفسية', behavior: 'الملاحظات السلوكية', excellent: 'المتفوقات', gifted: 'الموهوبات' };
 const MSTAT = { active: 'قيد المتابعة', open: 'قيد المتابعة', closed: 'مغلقة', done: 'مغلقة' };
 const MPROG = { up: 'تحسن', same: 'ثابت', down: 'تراجع' };
@@ -3091,7 +3092,7 @@ function vFiles() {
   const pl = plans(); const cur = pl.map(x => ({ p: x, w: curWeek(x) })).find(x => x.w);
   const cs = S.mcases || []; const ind = mSessions('جلسة فردية').length;
   const stat = { plans: pl.length ? ar(pl.length) + ' خطة' : 'لا توجد خطط بعد', disc: ar(list('absence').length) + ' ملف غياب · ' + ar(list('daily').filter(r => /سلوك/.test(r.type)).length) + ' حالة سلوكية',
-    ach: ar(cs.filter(c => (c.cats || []).some(k => ['delayed', 'excellent', 'gifted'].includes(k))).length) + ' حالة', council: ar((myFile('council').meets || []).length) + ' اجتماع', rights: ar((myFile('rights').meets || []).length) + ' اجتماع', ind: ar(ind) + ' جلسة', grp: ar(list('group').length + mSessions('جلسة جماعية').length) + ' لقاء' };
+    ach: ar(cs.filter(c => (c.cats || []).some(k => ['delayed', 'excellent', 'gifted'].includes(k))).length) + ' حالة', council: ar((myFile('council').meets || []).length) + ' اجتماع', rights: ar((myFile('rights').meets || []).length) + ' اجتماع', gcom: ar(gcMeets().length) + ' اجتماع', ind: ar(ind) + ' جلسة', grp: ar(list('group').length + mSessions('جلسة جماعية').length) + ' لقاء' };
   return `<div class="head"><h1><span class="dot"></span>ملفاتي</h1></div>
     <p class="lede">سجلاتك الرسمية في مكان واحد. كل سجل يتجمع لحاله من بيانات المنصة ومسار، وتقدرين تضيفين له صور أوراقك، وتطبعينه بغلاف وفهرس.</p>
     ${cur ? `<a class="fx-now" href="#files/${cur.p.id}/${cur.w.i}" style="--c:${FX.plans.c}"><span>هذا الأسبوع</span><b>الأسبوع ${ORD[cur.w.n]}: ${esc(cur.w.s.title || (cur.w.s.items || [])[0] || '')}</b><small>فتح الخطة الأسبوعية ←</small></a>` : ''}
@@ -3526,6 +3527,94 @@ document.addEventListener('click', async e => {
   if (d0.rtrep) { const m = rights().meets.find(x => x.id === d0.rtrep); if (m) openReport(rtMeetPage(m), 'محضر-حماية-حقوق-المتعلمين-' + (CN_ORD[m.no] || m.no), RT_C); return; }
   if (d0.rtmdel) { if (!confirm('أحذف الاجتماع؟')) return; await rtSave(d => { d.meets = d.meets.filter(x => x.id !== d0.rtmdel); }); toast('انحذف الاجتماع'); return rerender(); }
 });
+/* ═════════ لجنة التوجيه الطلابي ═════════ */
+const GC_C = '#3B6E3A';
+const GC_DEF = {
+  date: '1448-03-03', dur: 'عام دراسي',
+  pre: 'بناءً على الصلاحيات الممنوحة لنا والواردة بقرار معالي وزير التعليم رقم 37617168 وتاريخ 1437/4/1هـ، والقاضي بمنح مديري المدارس الصلاحيات المرفقة بالقرار، واستناداً إلى ما ورد في الدليل التنظيمي لمدارس التعليم العام الصادر 1442هـ، وبمقتضى النظام، نقرر بمشيئة الله ما يلي: تشكيل لجنة التوجيه الطلابي بالمدرسة على النحو التالي:',
+  members: [['هند علي هياس', 'مديرة المدرسة', 'رئيسةً'], ['أمل علي محمد الغامدي', 'الموجهة الطلابية', 'مقررةً'], ['أسوار فائز الغامدي', 'معلمة', 'عضواً'], ['أزهار محمد إبراهيم', 'معلمة', 'عضواً'], ['فاطمة عيسى محمد', 'معلمة', 'عضواً']],
+  goal: 'التخطيط لبرامج التوجيه الطلابي ومتابعة تنفيذها وتقويمها، واقتراح البرامج التي تتناسب مع إمكانيات وحاجات المدرسة، والنظر في قضايا الطالبات.',
+  tasks: ['متابعة الخطة السنوية للتوجيه الطلابي في المدرسة، وتوزيع الأسابيع الدراسية ومتابعة تفعيل الأسابيع التوجيهية حسب التعاميم المنظمة لذلك، وتنفيذها بعد اعتمادها.', 'متابعة تطبيق قواعد تنظيم السلوك والمواظبة على طالبات المدرسة، وإعداد معايير منح الحوافز للطالبات بهذا الخصوص وتخصيص ميزانية لذلك.', 'متابعة توزيع الطالبات على الفصول حسب ما تراه اللجنة مع بداية العام الدراسي وفقاً للفروق الفردية بين الطالبات والاستعداد والميول.', 'دراسة إضافة حصص علاجية أو إثرائية لبعض المواد الدراسية المقررة في الخطة الدراسية، بالتنسيق مع لجنة التحصيل الدراسي، على ألا يترتب على ذلك مبالغ مالية للطالبات أو تعويض مادي للمعلمات، وتكون في فراغات جداول المعلمات بما يكمل أنصبتهن الرسمية ولا يخل بخطة المدرسة.', 'دراسة سلوك الطالبات ومواظبتهن على مستوى المدرسة، والعمل على تعزيز السلوك الإيجابي ومعالجة السلوك السلبي فيها.', 'متابعة نتائج وأعمال مجالس الحوار الطلابية وتقديم الدعم لها وفقاً للتنظيمات والتعليمات المعتمدة، ودراسة التوصيات الواردة منها وعرضها على الأطراف المعنية في المدرسة لاتخاذ الإجراءات اللازمة من قبل إدارة المدرسة.', 'إعداد التقارير الفصلية عن أعمال التوجيه الطلابي وأعمال اللجنة واعتمادها من مديرة المدرسة ليتم رفعها إلى الجهة المختصة بمكتب التعليم / إدارة التعليم.', 'التوصية بتحويل من لم تتم الموافقة على مواصلتهن الدراسة (المتكررات الرسوب) إلى أقرب مدرسة لتعليم الكبيرات، واعتماد التوصية والرفع بها من قبل مديرة المدرسة ليتم إشعار إدارة / قسم التوجيه الطلابي بمكتب التعليم / إدارة التعليم بذلك.', 'دراسة أوضاع الطالبات المخالفات لإجراءات سير الاختبارات، وإقرار الخدمات التوجيهية اللازمة لهن.'],
+  meets: [
+    { id: 'gcm1', no: 1, date: '1448-03-03', purpose: 'من أجل التحضير والاستعداد للعام الدراسي الجديد', agenda: ['دراسة نتائج المدرسة في العام الدراسي الماضي ١٤٤٧هـ.', 'مناقشة توثيق العلاقة بين الأسرة والمدرسة.', 'وضع خطة برامج التوجيه الطلابي.', 'مناقشة التهيئة النفسية للطالبات وأولياء الأمور للعودة للدراسة.', 'مناقشة الاستعداد لبرنامجي الانضباط المدرسي والتهيئة للعام الدراسي ١٤٤٨هـ، وكذلك مناقشة قواعد السلوك والمواظبة الإصدار الخامس.', 'مناقشة أوضاع الطالبات المعيدات والضعيفات من العام الدراسي الماضي.'],
+      recs: ['تمت دراسة نتائج العام الماضي، وتقرر شكر المعلمات على الجهود التي بذلت خاصة في الفترة الماضية.', 'عمل مجموعات على الواتساب لتسهيل التواصل السريع مع الأسرة.', 'وضع الخطة التشغيلية أو التنفيذية لبرامج التوجيه الطلابي متوافقة مع الخطة الوزارية، مع إدراج خطة أسبوعية لتنظيم وتنفيذ البرامج.', 'توعية أولياء الأمور والطالبات بأهمية التهيئة النفسية للعودة للدراسة، عن طريق تفعيل مواقع التواصل الاجتماعي للمدرسة، وذلك بإرسال البروشورات والمقاطع والصور على منصة مدرستي وجميع مواقع التواصل الاجتماعي.', 'أ/ تقرر إعداد خطط لبرنامجي الانضباط المدرسي والتهيئة للعام الدراسي الجديد، وإعداد النشرات الخاصة بهما، وتكليف اللجان القائمة على هذه البرامج وتفعيلها عن طريق نشرها وبثها في منصة مدرستي ومواقع التواصل الاجتماعي وتنفيذها خلال الأسبوع الأول من الدراسة. ب/ توعية أولياء الأمور والطالبات بقواعد السلوك والمواظبة الإصدار الخامس، وذلك عن طريق منصة مدرستي ومواقع التواصل الاجتماعي، والتأكيد على سرعة توقيع الطالبة وولي الأمر على نموذج الالتزام المدرسي والاطلاع على الدليل.', 'حث أعضاء اللجنة على توجيه المعلمات على التركيز على الطالبات المعيدات والضعيفات من العام الدراسي الماضي، مع تزويد جميع المعلمات بأسماء هؤلاء الطالبات.'] },
+    { id: 'gcm2', no: 2, date: '1448-04-02', purpose: '', agenda: ['متابعة ما تم تنفيذه من أعمال وبرامج تم اعتمادها في محضر الاجتماع رقم (١).', 'مناقشة توثيق العلاقة بين الأسرة والمدرسة.', 'تفعيل برنامج تعزيز السلوك الإيجابي.', 'المشاركة في الاحتفاء باليوم الوطني ٩٦.', 'الاحتفاء باليوم العالمي للمعلم.'],
+      recs: ['متابعة ما جرى من أعمال في برنامج تعزيز السلوك الإيجابي.', 'عمل مسابقة «كلمة للوطن» للاحتفاء باليوم الوطني.', 'إقامة ورشة عمل للطالبات (تلوين ورسم وتصميم) ضمن فعاليات اليوم الوطني.', 'عمل برنامج متكامل ضمن أعمال الاحتفاء باليوم العالمي للمعلم يحتوي على: خطة، ومطويات توجيهية، وكلمة توعوية، وعروض مرئية، وأعمال فنية، ومسابقات وألعاب.', 'تقرر تنفيذ منصة «انضباط» التي تهدف إلى نشر قواعد السلوك والمواظبة، ونشر أسماء الطالبات المتميزات سلوكياً والمنضبطات في الحضور المدرسي.'] },
+    { id: 'gcm3', no: 3, date: '1448-05-01', purpose: '', agenda: ['مناقشة ومتابعة تنفيذ خطة التوجيه الطلابي.', 'مناقشة تطبيق قواعد السلوك والمواظبة وعمليات الرصد لها في نظام نور.', 'مناقشة خطة الانضباط والالتزام المدرسي، واقتراح برامج لتعزيز عمليات الانضباط والالتزام بالسلوكيات الإيجابية داخل المدرسة.', 'دراسة الشراكات مع مؤسسات المجتمع المحلي المحيط بالمدرسة بما يدعم أهدافها، والرفع بها للجنة التميز.', 'دراسة نتائج الطالبات في الاختبارات الفترية من جميع الجوانب، واقتراح البرامج والخدمات التوجيهية لضعيفات المستوى.'],
+      recs: ['متابعة تنفيذ برامج وخطة الموجهة الطلابية.', 'رصد السلوكيات المتميزة والمخالفات السلوكية في نظام نور.', 'دراسة المشكلات السلوكية للطالبات إن وجدت، وعمل خطط علاجية وتوجيهية.', 'إقرار الشراكات المجتمعية وتحويلها إلى لجنة التميز.', 'تحليل النتائج والحالات السلوكية وإيجاد الحلول المناسبة.'] },
+    { id: 'gcm4', no: 4, date: '1448-06-01', purpose: '', members: [['هند علي هياس', 'مديرة المدرسة', 'رئيسةً'], ['أمل علي محمد الغامدي', 'الموجهة الطلابية', 'مقررةً'], ['ندى سعيد محمد', 'معلمة', 'عضواً'], ['أزهار محمد إبراهيم', 'معلمة', 'عضواً'], ['فاطمة عيسى محمد', 'معلمة', 'عضواً']],
+      agenda: ['مناقشة تطبيق قواعد السلوك والمواظبة وعمليات الرصد لها في نظام نور.', 'مناقشة خطة الانضباط والالتزام المدرسي، واقتراح برامج لتعزيز عمليات الانضباط والالتزام بالسلوكيات الإيجابية داخل المدرسة.', 'تنفيذ مجلس أولياء الأمور.', 'وضع خطة التهيئة التوجيهية للاختبارات النهائية للفصل الدراسي الأول.'],
+      recs: ['عرض ما تم إنجازه وتنفيذه من الأعمال والبرامج المستمرة التي تم اعتمادها في الاجتماعات السابقة، ووضعها في ملف أعمال لجنة التوجيه الطلابي.', 'تحديد موعد تنفيذ مجلس أولياء الأمور في الأسبوع التاسع أو العاشر، ووضع البرنامج وتوزيع المهام.', 'خطة التهيئة التوجيهية للاختبارات النهائية: توعية الطالبات في الإذاعة المدرسية، وإرسال المقاطع والصور على جميع مواقع التواصل الاجتماعي وخاصة الواتساب للتهيئة التوجيهية للاختبارات النهائية ورفع المستوى التحصيلي للطالبات، وتزويد الطالبات وأولياء أمورهن بأهم الطرق للاستذكار الجيد.', 'رصد السلوكيات المتميزة والمخالفات السلوكية في نظام نور.'] }
+  ]
+};
+const GC_TPL = [
+  ['الاستعداد للاختبارات', ['متابعة الاستعداد لاختبارات نهاية الفصل الدراسي.', 'التوعية بقلق الاختبار وطرق التغلب عليه.', 'متابعة الطالبات المتأخرات دراسياً وخطط دعمهن.'], ['نشر إرشادات الاستعداد للاختبارات للطالبات والأمهات.', 'تنفيذ لقاء توجيه جمعي عن قلق الاختبار.', 'تقديم حصص دعم للطالبات المتأخرات دراسياً.']],
+  ['متابعة الغياب والانضباط', ['استعراض إحصائيات الغياب الشهرية.', 'متابعة الطالبات متكررات الغياب والإجراءات المتخذة معهن.', 'تكريم الطالبات المنضبطات.'], ['متابعة تطبيق إجراءات قواعد السلوك والمواظبة على متكررات الغياب.', 'التواصل مع أمهات الطالبات متكررات الغياب.', 'نشر لوحة شرف المنضبطات شهرياً.']],
+  ['نتائج الفصل الدراسي الأول', ['دراسة نتائج الطالبات في الفصل الدراسي الأول.', 'تحديد الطالبات المحتاجات لخطط علاجية.', 'تكريم المتفوقات.'], ['إعداد خطط علاجية للطالبات المتأخرات دراسياً.', 'التواصل مع الأمهات بشأن مستوى بناتهن.', 'تكريم المتفوقات والمتميزات.']],
+  ['الحالات الفردية والسلوكية', ['استعراض الحالات المحالة للتوجيه الطلابي.', 'دراسة المشكلات السلوكية وأسبابها.', 'متابعة الخطط العلاجية المنفذة.'], ['استمرار متابعة الحالات حتى تحسنها.', 'تفعيل برامج تعزيز السلوك الإيجابي.', 'التنسيق مع المعلمات في متابعة الحالات.']],
+  ['البرامج والأسابيع التوجيهية', ['متابعة تنفيذ البرامج والأسابيع التوجيهية المجدولة.', 'اعتماد برامج الفترة القادمة.', 'تقييم أثر البرامج المنفذة.'], ['تنفيذ البرامج المعتمدة وفق الخطة الزمنية.', 'توثيق البرامج المنفذة بالشواهد.', 'قياس أثر البرامج على الطالبات.']],
+  ['شهر رمضان المبارك', ['الانضباط والحضور خلال شهر رمضان.', 'البرامج التوجيهية في الشهر الفضيل.', 'التواصل مع الأسرة خلال الشهر.'], ['توعية الطالبات والأمهات بأهمية الانضباط في رمضان.', 'تنفيذ برامج قيمية خاصة بالشهر الفضيل.', 'متابعة الغياب خلال الشهر.']],
+  ['تقييم أعمال اللجنة', ['مراجعة ما تحقق من توصيات اللجنة خلال العام.', 'إعداد التقرير الختامي لأعمال التوجيه الطلابي.', 'مقترحات التطوير للعام القادم.'], ['رفع التقرير الختامي لمديرة المدرسة.', 'اعتماد مقترحات التطوير.', 'الاستمرار في البرامج الناجحة.']]
+];
+const gcom = () => { const d = myFile('gcom'); const del = d.del || []; const meets = d.meets ? d.meets.concat(GC_DEF.meets.filter(x => !d.meets.some(y => y.id === x.id) && !del.includes(x.id))) : GC_DEF.meets.filter(x => !del.includes(x.id)); return { ...GC_DEF, ...d, members: d.members || GC_DEF.members, meets }; };
+const gcMeets = () => gcom().meets.slice().sort((a, b) => (a.no || 0) - (b.no || 0));
+const gcSave = async fn => { const c = gcom(); const d = JSON.parse(JSON.stringify({ k: 'gcom', ...myFile('gcom'), members: c.members, meets: c.meets })); fn(d); await saveDoc('myfile-gcom', 'myfile', d); };
+const gcMemTbl = c => `<table><thead><tr><th style="width:28px">م</th><th>الاسم</th><th style="width:140px">العمل</th><th style="width:90px">الصفة</th><th style="width:110px">التوقيع</th></tr></thead><tbody>${c.members.map((r, i) => `<tr><td>${ar(i + 1)}</td><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td>${esc(r[2])}</td><td></td></tr>`).join('')}</tbody></table>`;
+function gcPages() { const c = gcom(); const pS = () => { const g = SIGN(); return `<div class="sigs" style="grid-template-columns:1fr"><div>مديرة المدرسة${g.sigP ? `<img class="sigimg" data-img="${esc(g.sigP)}" alt="">` : '<span></span>'}<i>${esc(SIGS[1][1])}</i></div>${g.stamp ? `<img class="stampimg" data-img="${esc(g.stamp)}" alt="">` : ''}</div>`; };
+  return {
+    dec: `<div class="a4">${repHead('قرار تشكيل لجنة التوجيه الطلابي')}<table class="pinfo-t"><tbody><tr><th>اليوم</th><td>${esc(hpDay(c.date))}</td><th>التاريخ</th><td>${esc(hij(c.date))}</td><th>المدة</th><td>${esc(c.dur)}</td></tr></tbody></table>
+      <p style="font-weight:700;margin:12px 0 6px">أنا مديرة المدرسة:</p><p style="line-height:2;text-align:justify">${esc(c.pre)}</p>${gcMemTbl(c)}${pS()}</div>`,
+    goals: `<div class="a4">${repHead('أهداف لجنة التوجيه الطلابي ومهامها')}<div class="boxes"><div class="box full"><h4>هدف اللجنة</h4><p>${esc(c.goal)}</p></div><div class="box full"><h4>مهام اللجنة</h4>${dcOl(c.tasks)}</div></div>${repSigs()}</div>`
+  };
+}
+function gcMeetPage(m) { const c = gcom(); const n = ar(m.no); const day = hpDay(m.date);
+  return `<div class="a4">${repHead('محضر الاجتماع الدوري لأعضاء لجنة التوجيه الطلابي')}
+    <p style="line-height:2;text-align:justify;margin-bottom:8px">الحمد لله رب العالمين، والصلاة والسلام على سيد المرسلين، محمد بن عبدالله وعلى آله وصحبه وسلم.... وبعد، فإنه في يوم ${esc(day)} الموافق ${esc(hij(m.date))} تم عقد الاجتماع الدوري رقم (${n}) لأعضاء لجنة التوجيه الطلابي في المدرسة${m.purpose ? ' ' + esc(m.purpose) : ''}، وتمت مناقشة الأعمال التالية:</p>
+    <div class="boxes"><div class="box full"><h4>ما تمت مناقشته في الاجتماع</h4>${dcOl(m.agenda || [])}</div><div class="box full"><h4>وفي ختام الاجتماع تم الوصول إلى النتائج والتوصيات الآتية</h4>${dcOl(m.recs || [])}</div></div>
+    <table><thead><tr><th>الاسم</th><th style="width:110px">عملها في اللجنة</th><th style="width:140px">الوظيفة</th><th style="width:110px">التوقيع</th></tr></thead><tbody>${(m.members || c.members).map(r => `<tr><td>${esc(r[0])}</td><td>${esc(r[2])}</td><td>${esc(r[1])}</td><td></td></tr>`).join('')}</tbody></table>${repSigs()}</div>`;
+}
+function gcPanel() { const c = gcom(); const M = gcMeets();
+  return `<section class="panel" style="--c:${GC_C}"><div class="head"><h3>أعضاء اللجنة</h3><span class="tiny muted">${ar(c.members.length)}</span><span class="sp"></span><button class="btn sm" data-gcmem="1">تعديل الأعضاء والقرار</button><button class="btn sm" data-gcedit="1">تعديل الأهداف والمهام</button></div>
+    <div class="fx-rows">${c.members.map(r => `<div><small>${esc(r[2])}</small><b>${esc(r[0])}</b><span>${esc(r[1])}</span></div>`).join('')}</div><p class="tiny muted">تاريخ القرار: ${esc(hpDay(c.date))} ${esc(hij(c.date))} · المدة: ${esc(c.dur)}</p></section>
+  <section class="panel" style="--c:${GC_C}"><div class="head"><h3>محاضر الاجتماعات</h3><span class="tiny muted">${ar(M.length)}</span><span class="sp"></span><button class="btn sm primary" data-gcmeet="new" style="background:${GC_C};border-color:${GC_C}">＋ اجتماع (اختاري موضوع)</button></div>
+    ${M.length ? `<div class="fx-rows act">${M.map(m => `<div><small>${esc(hij(m.date))}</small><b>الاجتماع رقم (${ar(m.no)})</b><span>${esc((m.agenda || [])[0] || '')}</span><span class="pacts" style="position:static;display:inline-flex;gap:4px"><button class="btn sm" data-gcrep="${esc(m.id)}">المحضر</button><button class="btn sm ghost" data-gcmeet="${esc(m.id)}">تعديل</button><button class="btn sm ghost" data-gcmdel="${esc(m.id)}" aria-label="حذف">✕</button></span></div>`).join('')}</div>` : '<p class="small muted">ما فيه اجتماعات بعد.</p>'}</section>`;
+}
+function gcMeetForm(id) { const c = gcom(); const isNew = id === 'new'; const m = isNew ? { no: Math.max(0, ...c.meets.map(x => x.no || 0)) + 1, date: todayH(), purpose: '', agenda: [], recs: [] } : c.meets.find(x => x.id === id); if (!m) return; const L = a => (a || []).join('\n');
+  const bg = openSheet((isNew ? 'الاجتماع رقم (' : 'تعديل الاجتماع رقم (') + ar(m.no) + ')', `<div class="form">
+    <div class="f"><span>التاريخ</span>${hdInput('gm_d', m.date)}</div><label class="f"><span>رقم الاجتماع</span><input id="gm_n" type="number" min="1" value="${esc(m.no)}"></label>
+    <div class="f full"><span>اختاري موضوع الاجتماع، وتنعبى البنود والتوصيات لحالها</span></div><div class="presets full">${GC_TPL.map((t, i) => `<button type="button" data-gmtpl="${i}">${esc(t[0])}</button>`).join('')}</div>
+    <label class="f full"><span>الغرض من الاجتماع <small class="muted" style="font-weight:500">(اختياري، يطلع في المقدمة)</small></span><input id="gm_p" value="${esc(m.purpose || '')}" placeholder="مثال: من أجل الاستعداد لاختبارات نهاية الفصل"></label>
+    <label class="f full"><span>ما تمت مناقشته (كل بند في سطر)</span><textarea id="gm_a" style="min-height:110px">${esc(L(m.agenda))}</textarea></label>
+    <label class="f full"><span>النتائج والتوصيات (كل توصية في سطر)</span><textarea id="gm_r" style="min-height:120px">${esc(L(m.recs))}</textarea></label>
+    <label class="f full"><span>الحاضرات (كل وحدة في سطر: الاسم | الوظيفة | الصفة) — غيريها لو حضرت معلمة بدل عضوة</span><textarea id="gm_m" style="min-height:110px">${esc((m.members || c.members).map(r => r.join(' | ')).join('\n'))}</textarea></label></div>
+    <div class="toolbar"><button class="btn primary" type="submit">حفظ</button></div>`,
+    async f => { const lines = s0 => f.querySelector(s0).value.split('\n').map(x => x.replace(/^\s*[\d٠-٩]+\s*[-.)]\s*/, '').trim()).filter(Boolean);
+      const row = { ...m, id: isNew ? uid('gcm') : m.id, no: +f.querySelector('#gm_n').value || m.no, date: readHD(f, 'gm_d'), purpose: f.querySelector('#gm_p').value.trim(), agenda: lines('#gm_a'), recs: lines('#gm_r'), members: f.querySelector('#gm_m').value.split('\n').map(x => x.trim()).filter(Boolean).map(l => { const p = l.split(/\s*\|\s*/); return [p[0] || '', p[1] || 'معلمة', p[2] || 'عضواً']; }) };
+      if (!row.agenda.length) throw new Error('اكتبي بنود الاجتماع أو اختاري موضوع');
+      await gcSave(d => { const i = d.meets.findIndex(x => x.id === row.id); if (i >= 0) d.meets[i] = row; else d.meets.push(row); }); toast('انحفظ الاجتماع'); }, `--c:${GC_C};--cs:#E9F2E6`);
+  bg.addEventListener('click', e => { const b = e.target.closest('[data-gmtpl]'); if (!b) return; e.preventDefault(); const t = GC_TPL[+b.dataset.gmtpl];
+    bg.querySelector('#gm_a').value = t[1].join('\n'); bg.querySelector('#gm_r').value = t[2].join('\n'); bg.querySelectorAll('[data-gmtpl]').forEach(z => z.setAttribute('aria-pressed', String(z === b))); });
+}
+function gcMemForm() { const c = gcom();
+  openSheet('أعضاء اللجنة وقرار التشكيل', `<div class="form"><div class="f"><span>تاريخ القرار</span>${hdInput('gq_d', c.date)}</div><label class="f"><span>المدة</span><input id="gq_u" value="${esc(c.dur)}"></label>
+    <label class="f full"><span>الأعضاء (كل عضوة في سطر: الاسم | العمل | الصفة)</span><textarea id="gq_m" style="min-height:130px">${esc(c.members.map(r => r.join(' | ')).join('\n'))}</textarea></label>
+    <label class="f full"><span>نص القرار</span><textarea id="gq_p" style="min-height:110px">${esc(c.pre)}</textarea></label></div>
+    <div class="toolbar"><button class="btn primary" type="submit">حفظ</button></div>`,
+    async f => { const M = f.querySelector('#gq_m').value.split('\n').map(x => x.trim()).filter(Boolean).map(l => { const p = l.split(/\s*\|\s*/); return [p[0] || '', p[1] || 'معلمة', p[2] || 'عضواً']; });
+      await gcSave(d => { d.members = M; d.date = readHD(f, 'gq_d'); d.dur = f.querySelector('#gq_u').value.trim(); d.pre = f.querySelector('#gq_p').value.trim(); }); toast('انحفظ'); }, `--c:${GC_C};--cs:#E9F2E6`);
+}
+function gcEditForm() { const c = gcom();
+  openSheet('أهداف اللجنة ومهامها', `<div class="form"><label class="f full"><span>هدف اللجنة</span><textarea id="ge_g" style="min-height:70px">${esc(c.goal)}</textarea></label>
+    <label class="f full"><span>مهام اللجنة (كل مهمة في سطر)</span><textarea id="ge_t" style="min-height:200px">${esc(c.tasks.join('\n'))}</textarea></label></div>
+    <div class="toolbar"><button class="btn primary" type="submit">حفظ</button></div>`,
+    async f => { await gcSave(d => { d.goal = f.querySelector('#ge_g').value.trim(); d.tasks = f.querySelector('#ge_t').value.split('\n').map(x => x.trim()).filter(Boolean); }); toast('انحفظ'); }, `--c:${GC_C};--cs:#E9F2E6`);
+}
+document.addEventListener('click', async e => {
+  const b = e.target.closest('[data-gcmem],[data-gcedit],[data-gcmeet],[data-gcrep],[data-gcmdel]'); if (!b || b.closest('#sheetbg')) return; e.preventDefault(); const d0 = b.dataset;
+  if (d0.gcmem) return gcMemForm(); if (d0.gcedit) return gcEditForm(); if (d0.gcmeet) return gcMeetForm(d0.gcmeet);
+  if (d0.gcrep) { const m = gcom().meets.find(x => x.id === d0.gcrep); if (m) openReport(gcMeetPage(m), 'محضر-لجنة-التوجيه-' + m.no, GC_C); return; }
+  if (d0.gcmdel) { if (!confirm('أحذف الاجتماع؟')) return; await gcSave(d => { d.meets = d.meets.filter(x => x.id !== d0.gcmdel); d.del = (d.del || []).concat(d0.gcmdel); }); toast('انحذف الاجتماع'); return rerender(); }
+});
 /* ── خطط الأسابيع والمناسبات (ملف الانضباط) ── */
 const HP_TYPES = ['توعوي صحي', 'قيمي سلوكي', 'مهاري إبداعي', 'ثقافي فني', 'احتفالي ترفيهي', 'وطني', 'ديني', 'رياضي', 'تحفيزي', 'توعوي أمني'];
 const HP_TITLES = ['خطة أسبوع ما قبل إجازة الخريف', 'خطة أسبوع ما قبل إجازة منتصف العام', 'خطة أسبوع ما قبل إجازة الربيع', 'خطة أسبوع ما قبل إجازة عيد الفطر', 'خطة أسبوع ما قبل إجازة عيد الأضحى', 'خطة أسبوع ما بعد الإجازة'];
@@ -3693,12 +3782,12 @@ const QRMini = (() => {
 })();
 
 /* ═════════ أكواد العرض: روابط الملفات الرقمية (Drive) في لوحة QR للطباعة ═════════ */
-const QR_DEF = [['rights', 'ملف حماية حقوق المتعلمين', 'فريق الحماية والإجراءات والاجتماعات'], ['plans', 'سجل خطط التوجيه الطلابي', 'الخطة الفصلية والخطط الأسبوعية'], ['disc', 'سجل الانضباط المدرسي', 'لجنة الانضباط، الغياب، السلوك، التكريم'], ['ach', 'سجل التحصيل الدراسي', 'التأخر الدراسي والمتفوقات والموهوبات'], ['ind', 'سجل جلسات التوجيه الفردي', 'الجلسات الفردية مرتبة بالتاريخ'], ['grp', 'سجل جلسات التوجيه الجمعي', 'لقاءات التوجيه الجمعي والجلسات الجماعية'], ['council', 'سجل المجلس الطلابي', 'التشكيل والأهداف ومحاضر الاجتماعات'], ['prog', 'البرامج والفعاليات', 'خطط البرامج وتقارير التنفيذ والشواهد'], ['vals', 'تعزيز القيم', 'خطة القيم وتقاريرها'], ['fam', 'علاقة الأسرة بالمدرسة', 'التواصل مع أولياء الأمور والمجالس'], ['com', 'لجنة التوجيه الطلابي', 'قرار التشكيل والمحاضر']];
+const QR_DEF = [['gcom', 'لجنة التوجيه الطلابي', 'قرار التشكيل ومحاضر الاجتماعات'], ['rights', 'ملف حماية حقوق المتعلمين', 'فريق الحماية والإجراءات والاجتماعات'], ['plans', 'سجل خطط التوجيه الطلابي', 'الخطة الفصلية والخطط الأسبوعية'], ['disc', 'سجل الانضباط المدرسي', 'لجنة الانضباط، الغياب، السلوك، التكريم'], ['ach', 'سجل التحصيل الدراسي', 'التأخر الدراسي والمتفوقات والموهوبات'], ['ind', 'سجل جلسات التوجيه الفردي', 'الجلسات الفردية مرتبة بالتاريخ'], ['grp', 'سجل جلسات التوجيه الجمعي', 'لقاءات التوجيه الجمعي والجلسات الجماعية'], ['council', 'سجل المجلس الطلابي', 'التشكيل والأهداف ومحاضر الاجتماعات'], ['prog', 'البرامج والفعاليات', 'خطط البرامج وتقارير التنفيذ والشواهد'], ['vals', 'تعزيز القيم', 'خطة القيم وتقاريرها'], ['fam', 'علاقة الأسرة بالمدرسة', 'التواصل مع أولياء الأمور والمجالس']];
 const QR_COL = { plans: '#0E7F7B', disc: '#C9532A', ach: '#1F6FB2', ind: '#6A4BC4', grp: '#2E7D4F', council: '#B5458A', prog: '#0E7F7B', vals: '#2E7D4F', fam: '#B4472B', com: '#1F6FB2' };
-const qrItems = () => { const d = myFile('qr'); const saved = d.items || []; const base = QR_DEF.map(([k, t, sub]) => ({ k, t, sub, url: '', ...(saved.find(x => x.k === k) || {}) })); return base.concat(saved.filter(x => !QR_DEF.some(z => z[0] === x.k))); };
+const qrItems = () => { const d = myFile('qr'); const saved = d.items || []; const base = QR_DEF.map(([k, t, sub]) => ({ k, t, sub, url: '', ...(saved.find(x => x.k === k) || {}) })); return base.concat(saved.filter(x => !QR_DEF.some(z => z[0] === x.k) && !(x.k === 'com' && !qrOk(x.url)))); };
 const qrOk = u => /^https?:\/\/\S+$/.test(String(u || '').trim());
 /* كود الملف يفتح السجل الحي من المنصة (بتسجيل دخول) إذا ما فيه رابط Drive */
-const QR_VIEW = { rights: 'rights', plans: 'plans', disc: 'disc', ach: 'ach', ind: 'ind', grp: 'grp', council: 'council', prog: 'programs', vals: 'values', fam: 'family' };
+const QR_VIEW = { gcom: 'gcom', rights: 'rights', plans: 'plans', disc: 'disc', ach: 'ach', ind: 'ind', grp: 'grp', council: 'council', prog: 'programs', vals: 'values', fam: 'family' };
 const viewURL = k => location.origin + location.pathname + '?view=' + k;
 const qrLink = x => QR_VIEW[x.k] ? viewURL(x.k) : qrOk(x.url) ? x.url.trim() : '';
 function qrPanel() { const L = qrItems();
@@ -3872,6 +3961,8 @@ function fxParts(sec) {
     const pr = list('program').filter(p => /تربوي|تحصيل|دافعية|الاختبار/.test((p.domain || '') + ' ' + (p.title || '')));
     if (pr.length) { P.push({ t: 'برامج رفع التحصيل', div: 1 }); pr.forEach(p => P.push({ t: p.title, sub: 1, h: () => p.status === 'منفذ' || p.status === 'قيد التنفيذ' ? progReport(p) : progPlanReport(p) })); }
     att();
+  } else if (sec === 'gcom') { const G = gcPages(); P.push({ t: 'قرار تشكيل لجنة التوجيه الطلابي', h: () => G.dec }); P.push({ t: 'أهداف اللجنة ومهامها', h: () => G.goals });
+    const M = gcMeets(); if (M.length) { P.push({ t: 'محاضر الاجتماعات', div: 1 }); M.forEach(m => P.push({ t: 'الاجتماع الدوري رقم (' + ar(m.no) + ') — ' + hij(m.date), sub: 1, h: () => gcMeetPage(m) })); }
   } else if (sec === 'rights') { const R = rtPages(); P.push({ t: 'مقدمة', h: () => R.intro }); P.push({ t: 'حقوق المتعلم وحمايته', div: 1 }); P.push({ t: 'الرؤية والرسالة والأهداف', h: () => R.vision });
     P.push({ t: 'تشكيل فريق حماية المتعلم ومهامه', h: () => R.team }); P.push({ t: 'حقوق المتعلم وواجباته', h: () => R.rights }); P.push({ t: 'الإجراءات الوقائية والعلاجية', h: () => R.proc });
     const M = rtMeets(); if (M.length) { P.push({ t: 'الاجتماعات', div: 1 }); M.forEach(m => P.push({ t: 'الاجتماع ' + (CN_ORD[m.no] || ar(m.no)) + (m.kind ? ' (' + m.kind + ')' : ''), sub: 1, h: () => rtMeetPage(m) })); }
@@ -3888,7 +3979,7 @@ function fxParts(sec) {
 function vFile(k) {
   const v = FX[k]; if (k === 'plans') return vPlans();
   const parts = fxParts(k).filter(p => !p.div); const ph = myFile(k).photos || [];
-  const needM = k !== 'disc' && k !== 'council' && k !== 'rights';
+  const needM = k !== 'disc' && k !== 'council' && k !== 'rights' && k !== 'gcom';
   return `<a class="btn ghost" href="#files" style="align-self:flex-start">→ ملفاتي</a>
     <div class="head"><h1><span class="dot" style="background:${v.c}"></span>${esc(v.t)}</h1><span class="sp"></span><button class="btn primary" data-fxbin="${k}" style="background:${v.c};border-color:${v.c}">طباعة السجل كامل</button></div>
     <p class="lede">${esc(v.d)} السجل كامل يطلع بغلاف وفهرس وأرقام صفحات.</p>
@@ -3897,6 +3988,7 @@ function vFile(k) {
     ${k === 'ind' || k === 'grp' ? xsPanel(k) : ''}
     ${k === 'council' ? councilPanel() : ''}
     ${k === 'rights' ? rtPanel() : ''}
+    ${k === 'gcom' ? gcPanel() : ''}
     ${k === 'disc' ? `<section class="panel" style="--c:${v.c}"><div class="head"><h3>لجنة الانضباط المدرسي</h3><span class="sp"></span><button class="btn sm" data-dcedit="1">تعديل بيانات اللجنة</button></div><p class="small muted">قرار التشكيل، والأهداف والمهام، والاجتماعات، والخطة الإجرائية: تطلع في أول السجل. اضغطي على أي وحدة تحت لعرضها وطباعتها.</p>${dcSigPanel()}</section>${hpPanel()}` : ''}
     ${fxPreview(k)}
     <section class="panel" style="--c:${v.c}"><div class="head"><h3>محتوى السجل</h3><span class="tiny muted">${ar(parts.length)} جزء</span></div>
@@ -4906,7 +4998,7 @@ document.addEventListener('click', async e => {
 });
 
 /* ═════════ وضع العرض: الكود يفتح السجل الحي للعرض بس ═════════ */
-const VIEW_T = { rights: 'ملف حماية حقوق المتعلمين', plans: 'سجل خطط التوجيه الطلابي', disc: 'سجل الانضباط المدرسي', ach: 'سجل التحصيل الدراسي', ind: 'سجل جلسات التوجيه الفردي', grp: 'سجل جلسات التوجيه الجمعي', council: 'سجل المجلس الطلابي', programs: 'برامج التوجيه الطلابي', values: 'تعزيز السلوك الإيجابي', family: 'علاقة الأسرة بالمدرسة' };
+const VIEW_T = { gcom: 'لجنة التوجيه الطلابي', rights: 'ملف حماية حقوق المتعلمين', plans: 'سجل خطط التوجيه الطلابي', disc: 'سجل الانضباط المدرسي', ach: 'سجل التحصيل الدراسي', ind: 'سجل جلسات التوجيه الفردي', grp: 'سجل جلسات التوجيه الجمعي', council: 'سجل المجلس الطلابي', programs: 'برامج التوجيه الطلابي', values: 'تعزيز السلوك الإيجابي', family: 'علاقة الأسرة بالمدرسة' };
 /* نسخة العرض العامة: السجل نفسه بأسماء مختصرة (أول الحروف)، بدون أرقام جوالات ولا صور ولا تواقيع ولا ختم.
    تنحدث تلقائي بعد كل إدخال، والكود يفتحها بدون تسجيل دخول. */
 const pubSigIds = () => { const g = SIGN(); const ids = new Set([g.sigC, g.sigP, g.stamp].filter(Boolean));

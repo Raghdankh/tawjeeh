@@ -1164,12 +1164,19 @@ async function pagesToPdf(pages, name) {
   await loadScript('https://cdn.jsdelivr.net/npm/html-to-image@1.11.13/dist/html-to-image.js');
   await loadScript('https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js');
   const pdf = await PDFLib.PDFDocument.create();
-  for (const p of pages) {
-    const url = await htmlToImage.toJpeg(p, { quality: .92, pixelRatio: 2, backgroundColor: '#fff' });
+  /* كل صفحة تتصور لحالها في مكان مستقل بدون تكبير/تصغير، عشان ما تنقص أو يدخل جزء منها في الصفحة اللي بعدها (مشكلة سفاري في الآيباد) */
+  const holder = document.createElement('div'); holder.setAttribute('aria-hidden', 'true'); holder.style.cssText = 'position:fixed;top:0;left:-12000px;zoom:1;transform:none;margin:0;padding:0;background:#fff;pointer-events:none';
+  document.body.append(holder); const frame = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+  try { for (const p of pages) {
+    const node = p.cloneNode(true); node.style.margin = '0'; node.style.boxShadow = 'none'; holder.replaceChildren(node);
+    await Promise.all([...node.querySelectorAll('img')].map(im => im.complete ? 0 : new Promise(r => { im.onload = im.onerror = r; setTimeout(r, 3000); })));
+    await frame(); const W = node.offsetWidth, H = node.offsetHeight;
+    const opt = { quality: .92, pixelRatio: 2, backgroundColor: '#fff', width: W, height: H, canvasWidth: W, canvasHeight: H, style: { margin: '0', transform: 'none', zoom: '1' } };
+    let url = await htmlToImage.toJpeg(node, opt); if (/iP(ad|hone)|Macintosh/.test(navigator.userAgent) && 'ontouchend' in document) url = await htmlToImage.toJpeg(node, opt);
     const img = await pdf.embedJpg(await (await fetch(url)).arrayBuffer());
     const page = pdf.addPage([595.28, 841.89]); const k = Math.min(595.28 / img.width, 841.89 / img.height);
     page.drawImage(img, { x: (595.28 - img.width * k) / 2, y: 841.89 - img.height * k, width: img.width * k, height: img.height * k });
-  }
+  } } finally { holder.remove(); }
   saveBlob(new Blob([await pdf.save()], { type: 'application/pdf' }), name + '.pdf');
 }
 async function saveBlob(blob, name) {

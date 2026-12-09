@@ -523,8 +523,9 @@ select.sel{border:1.5px solid var(--line);background:var(--surface);border-radiu
   .rep-bg{position:static;background:#fff;padding:0;overflow:visible}
   .rep-bar{display:none!important}
   .rep-pages{zoom:1!important;width:auto}
-  .a4{box-shadow:none;margin:0;width:210mm;min-height:296.5mm;page-break-after:always;break-after:page}
-  .a4.fitted{height:296.5mm}
+  .a4{box-shadow:none;margin:0;width:210mm;min-height:0;height:296mm;overflow:hidden;page-break-after:always;break-after:page;page-break-inside:avoid;break-inside:avoid}
+  .a4.fitted{height:296mm}
+  .a4:last-child{page-break-after:auto;break-after:auto}
   @page{size:A4;margin:0}
 }
 .toast{position:fixed;bottom:calc(18px + env(safe-area-inset-bottom,0px));inset-inline:0;margin:auto;width:max-content;max-width:calc(100% - 32px);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:12px;font-weight:600;z-index:70}
@@ -1156,7 +1157,9 @@ async function openReport(pagesHTML, fileName, color) {
   bg.addEventListener('click', async e => {
     const b = e.target.closest('[data-rp]'); if (!b) return;
     if (b.dataset.rp === 'close') bg.remove();
-    else if (b.dataset.rp === 'print') window.print();
+    else if (b.dataset.rp === 'print' && !('ontouchend' in document)) window.print();
+    /* في الآيباد: الطباعة من سفاري تقص الصفحات وتطلع صفحات فاضية، فنجهز PDF بمقاس A4 ويطلع للطباعة من قائمة المشاركة */
+    else if (b.dataset.rp === 'print') { b.disabled = true; b.textContent = 'جارٍ التجهيز…'; const w = bg.querySelector('.rep-pages'); w.style.zoom = 1; try { await pagesToPdf([...bg.querySelectorAll('.a4')], fileName); toast('اختاري «طباعة» من القائمة'); } catch (er) { toast(errT(er)); } repZoom(bg); b.disabled = false; b.textContent = 'طباعة'; }
     else { b.disabled = true; b.textContent = 'جارٍ التجهيز…'; const w = bg.querySelector('.rep-pages'); w.style.zoom = 1; try { await pagesToPdf([...bg.querySelectorAll('.a4')], fileName); } catch (er) { toast(errT(er)); } repZoom(bg); b.disabled = false; b.textContent = 'تنزيل PDF'; }
   });
 }

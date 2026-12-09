@@ -3344,7 +3344,12 @@ const CN_TPL = [
   ['الاستعداد للاختبارات', ['تنظيم الوقت والمذاكرة قبل الاختبارات.', 'التعامل مع قلق الاختبار.', 'مقترحات الطالبات حول جداول الاختبارات.'], ['نشر نصائح الاستعداد للاختبارات بين الطالبات.', 'رفع مقترحات الطالبات حول الجداول لإدارة المدرسة.', 'تشجيع الطالبات على النوم المبكر والتغذية السليمة أيام الاختبارات.']],
   ['تقييم عمل المجلس', ['مراجعة ما تحقق من توصيات المجلس خلال الفصل.', 'آراء الطالبات حول أثر المجلس.', 'مقترحات تطوير عمل المجلس.'], ['رفع تقرير بتوصيات المجلس لمديرة المدرسة.', 'الاستمرار في المبادرات الناجحة.', 'إشراك عدد أكبر من الطالبات في أنشطة المجلس.']]
 ];
-const council = () => { const d = myFile('council'); return { ...CN_DEF, ...d, members: d.members || [], meets: d.meets || [] }; };
+/* اجتماعان جاهزان للمجلس الطلابي (تقدرين تعدلين تاريخهما أو تحذفينهما) */
+const CN_SEED = [{ id: 'cnm1', no: 1, date: '1448-03-24', place: 'مكتب الموجهة الطلابية', tpl: 0 }, { id: 'cnm2', no: 2, date: '1448-05-15', place: 'مكتب الموجهة الطلابية', tpl: 1 }];
+const council = () => { const d = myFile('council'); const del = d.del || []; const own = d.meets || [];
+  const seed = CN_SEED.filter(x => !del.includes(x.id) && !own.some(y => y.id === x.id || y.topic === CN_TPL[x.tpl][0])).map(x => ({ id: x.id, no: x.no, date: x.date, place: x.place, count: (d.members || []).length + 1, topic: CN_TPL[x.tpl][0], axes: CN_TPL[x.tpl][1].slice(), recs: CN_TPL[x.tpl][2].slice(), note: '', photos: [] }));
+  const mx = Math.max(0, ...own.map(m => m.no || 0)); seed.forEach((m, i) => { if (own.some(o => o.no === m.no)) m.no = mx + i + 1; });
+  return { ...CN_DEF, ...d, members: d.members || [], meets: own.concat(seed) }; };
 const councilMeets = () => council().meets.slice().sort((a, b) => (a.no || 0) - (b.no || 0));
 const cnOl = L => `<ol class="dcol">${(L || []).map(x => `<li>${esc(x)}</li>`).join('')}</ol>`;
 function councilPages() { const c = council(); const y = acadYear();
@@ -3368,7 +3373,7 @@ function councilPanel() { const c = council(); const M = councilMeets();
   <section class="panel" style="--c:#B5458A"><div class="head"><h3>اجتماعات المجلس</h3><span class="tiny muted">${ar(M.length)}</span><span class="sp"></span><button class="btn sm primary" data-cnmeet="new" style="background:#B5458A;border-color:#B5458A">＋ إضافة اجتماع</button></div>
     ${M.length ? `<div class="fx-rows act">${M.map(m => `<div><small>${esc(hij(m.date))}</small><b>الاجتماع ${esc(CN_ORD[m.no] || ar(m.no))}</b><span>${esc(m.topic || '')}</span><span class="pacts" style="position:static;display:inline-flex;gap:4px"><button class="btn sm" data-cnrep="${esc(m.id)}">المحضر</button><button class="btn sm ghost" data-cnmeet="${esc(m.id)}">تعديل</button><button class="btn sm ghost" data-cnmtdel="${esc(m.id)}" aria-label="حذف">✕</button></span></div>`).join('')}</div>` : '<p class="small muted">ما فيه اجتماعات بعد. اضغطي «＋ إضافة اجتماع» واختاري الموضوع، وتتعبى المحاور والتوصيات لحالها.</p>'}</section>`;
 }
-const cnSave = async fn => { const d = JSON.parse(JSON.stringify({ k: 'council', ...myFile('council') })); d.members = d.members || []; d.meets = d.meets || []; fn(d); await saveDoc('myfile-council', 'myfile', d); };
+const cnSave = async fn => { const d = JSON.parse(JSON.stringify({ k: 'council', ...myFile('council') })); d.members = d.members || []; d.meets = JSON.parse(JSON.stringify(council().meets)); fn(d); await saveDoc('myfile-council', 'myfile', d); };
 function cnMemForm() {
   openSheet('إضافة عضوة للمجلس', `<div class="form"><label class="f full"><span>الطالبة</span><input id="cn_n" list="stuList" placeholder="اكتبي اسم الطالبة واختاري"></label>
     <div class="f full"><span>الصفة</span><div class="clpick" id="cn_r">${['عضوة', 'نائبة الرئيسة', 'أمينة المجلس'].map((t, i) => `<label><input type="radio" name="cnr" value="${t}"${i ? '' : ' checked'}><span>${t}</span></label>`).join('')}</div></div></div>${stuDatalist()}
@@ -3417,7 +3422,7 @@ document.addEventListener('click', async e => {
   if (d0.cnrep) { const m = council().meets.find(x => x.id === d0.cnrep); if (m) openReport(councilMeetPage(m), 'محضر-اجتماع-المجلس-' + (CN_ORD[m.no] || m.no), '#B5458A'); return; }
   if (d0.cnmdel != null) { await cnSave(d => { d.members.splice(+d0.cnmdel, 1); }); toast('انحذفت من المجلس'); return rerender(); }
   if (d0.cnrole != null) { const R = ['عضوة', 'نائبة الرئيسة', 'أمينة المجلس']; await cnSave(d => { const m = d.members[+d0.cnrole]; m.role = R[(R.indexOf(m.role || 'عضوة') + 1) % R.length]; }); return rerender(); }
-  if (d0.cnmtdel) { await cnSave(d => { d.meets = d.meets.filter(x => x.id !== d0.cnmtdel); }); toast('انحذف الاجتماع'); return rerender(); }
+  if (d0.cnmtdel) { await cnSave(d => { d.meets = d.meets.filter(x => x.id !== d0.cnmtdel); d.del = (d.del || []).concat(d0.cnmtdel); }); toast('انحذف الاجتماع'); return rerender(); }
 });
 /* ═════════ ملف حماية حقوق المتعلمين ═════════ */
 const RT_C = '#1E7A8C';

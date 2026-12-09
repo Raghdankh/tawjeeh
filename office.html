@@ -1146,6 +1146,8 @@ async function placeStamps(root) {
     Object.assign(img.style, { left: (best.x - bR.left) / k + 'px', top: (best.y - bR.top) / k + 'px', transform: 'translate(-50%,-50%) rotate(-4deg)' });
   } catch (e) {} }
 }
+/* نسخة للتوقيع الورقي: تختفي صور التواقيع والختم ويبقى مكانها فاضي */
+function blankSigs() { const bg = document.getElementById('repbg'); if (!bg) return; bg.querySelectorAll('.sigimg,.stampimg,.tsig').forEach(i => { i.style.visibility = 'hidden'; }); }
 async function openReport(pagesHTML, fileName, color) {
   const bg = document.createElement('div'); bg.className = 'rep-bg'; bg.id = 'repbg'; bg.style.setProperty('--rc', color || (typeof SEC_COL !== 'undefined' && SEC_COL[S.route]) || '#1F5E58');
   bg.innerHTML = `<div class="rep-bar"><button class="btn" data-rp="print">طباعة</button><button class="btn" data-rp="pdf">تنزيل PDF</button><button class="btn" data-rp="close">إغلاق</button></div><div class="rep-pages">${pagesHTML}</div>`;
@@ -3577,7 +3579,7 @@ const gcKey = n => nTok(n).slice(0, 2).join(' ');
 function gcSigId(name, job) { const k = gcKey(name); const own = (myFile('gcom').sigs || {})[k]; if (own) return own;
   if (/مدير/.test(job || '')) return SIGN().sigP || ''; if (/الموجهة/.test(job || '')) return SIGN().sigC || '';
   const dc = discCom(); const i = dc.members.findIndex(m => gcKey(m[0]) === k); return i >= 0 ? dcSigId(dc, dc.members[i], i) : ''; }
-const gcSigTd = r => { const id = gcSigId(r[0], r[1]); return `<td style="padding:2px 4px">${id ? `<img data-img="${esc(id)}" alt="" style="height:34px;max-width:110px;object-fit:contain;display:block;margin:auto">` : ''}</td>`; };
+const gcSigTd = r => { const id = gcSigId(r[0], r[1]); return `<td style="padding:2px 4px">${id ? `<img class="tsig" data-img="${esc(id)}" alt="" style="height:34px;max-width:110px;object-fit:contain;display:block;margin:auto">` : ''}</td>`; };
 const gcPeople = () => { const c = gcom(); const seen = new Set(); const out = []; c.members.concat(...c.meets.map(m => m.members || [])).forEach(r => { const k = gcKey(r[0]); if (!k || seen.has(k)) return; seen.add(k); out.push(r); }); return out; };
 const gcSave = async fn => { const c = gcom(); const d = JSON.parse(JSON.stringify({ k: 'gcom', ...myFile('gcom'), members: c.members, meets: c.meets })); fn(d); await saveDoc('myfile-gcom', 'myfile', d); };
 const gcMemTbl = c => `<table><thead><tr><th style="width:28px">م</th><th>الاسم</th><th style="width:140px">العمل</th><th style="width:90px">الصفة</th><th style="width:110px">التوقيع</th></tr></thead><tbody>${c.members.map((r, i) => `<tr><td>${ar(i + 1)}</td><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td>${esc(r[2])}</td>${gcSigTd(r)}</tr>`).join('')}</tbody></table>`;
@@ -3595,13 +3597,13 @@ function gcMeetPage(m) { const c = gcom(); const n = ar(m.no); const day = hpDay
     <table><thead><tr><th>الاسم</th><th style="width:110px">عملها في اللجنة</th><th style="width:140px">الوظيفة</th><th style="width:110px">التوقيع</th></tr></thead><tbody>${(m.members || c.members).map(r => `<tr><td>${esc(r[0])}</td><td>${esc(r[2])}</td><td>${esc(r[1])}</td>${gcSigTd(r)}</tr>`).join('')}</tbody></table>${repSigs()}</div>`;
 }
 function gcPanel() { const c = gcom(); const M = gcMeets();
-  return `<section class="panel" style="--c:${GC_C}"><div class="head"><h3>أعضاء اللجنة</h3><span class="tiny muted">${ar(c.members.length)}</span><span class="sp"></span><button class="btn sm" data-gcmem="1">تعديل الأعضاء والقرار</button><button class="btn sm" data-gcedit="1">تعديل الأهداف والمهام</button></div>
+  return `<section class="panel" style="--c:${GC_C}"><div class="head"><h3>أعضاء اللجنة</h3><span class="tiny muted">${ar(c.members.length)}</span><span class="sp"></span><button class="btn sm" data-gcdec="1">القرار</button><button class="btn sm ghost" data-gcdec="1" data-blank="1">القرار للتوقيع</button><button class="btn sm" data-gcmem="1">تعديل الأعضاء والقرار</button><button class="btn sm" data-gcedit="1">تعديل الأهداف والمهام</button></div>
     <div class="fx-rows">${c.members.map(r => `<div><small>${esc(r[2])}</small><b>${esc(r[0])}</b><span>${esc(r[1])}</span></div>`).join('')}</div><p class="tiny muted">تاريخ القرار: ${esc(hpDay(c.date))} ${esc(hij(c.date))} · المدة: ${esc(c.dur)}</p>
     <h4 style="margin:12px 0 6px">تواقيع الأعضاء <small class="muted" style="font-weight:500">(تطلع في القرار والمحاضر)</small></h4><div class="signgrid">${gcPeople().map(r => { const k = gcKey(r[0]); const own = (myFile('gcom').sigs || {})[k]; const id = gcSigId(r[0], r[1]);
       return `<div class="signslot"><b class="small">${esc(r[0])}</b>${id ? `<div class="signprev"><img data-img="${esc(id)}" alt=""></div>` : ''}${own ? `<div class="row" style="gap:6px"><label class="btn sm" style="cursor:pointer">تغيير<input type="file" accept="image/*" data-gcsig="${esc(k)}" hidden></label><button class="btn sm ghost" data-gcsigdel="${esc(k)}">حذف</button></div>` : id ? `<span class="tiny muted">${/مدير|الموجهة/.test(r[1]) ? 'من التواقيع والختم في ملفاتي' : 'من لجنة الانضباط'}</span><label class="btn sm" style="cursor:pointer">تغيير<input type="file" accept="image/*" data-gcsig="${esc(k)}" hidden></label>` : `<label class="btn sm primary" style="cursor:pointer;background:${GC_C};border-color:${GC_C}">＋ رفع التوقيع<input type="file" accept="image/*" data-gcsig="${esc(k)}" hidden></label>`}</div>`; }).join('')}</div>
     <p class="tiny muted">صوري توقيع المعلمة على ورقة بيضاء وارفعيه، والخلفية البيضاء تنشال لحالها. الصور تنحفظ في حسابك بس.</p></section>
   <section class="panel" style="--c:${GC_C}"><div class="head"><h3>محاضر الاجتماعات</h3><span class="tiny muted">${ar(M.length)}</span><span class="sp"></span><button class="btn sm primary" data-gcmeet="new" style="background:${GC_C};border-color:${GC_C}">＋ اجتماع (اختاري موضوع)</button></div>
-    ${M.length ? `<div class="fx-rows act">${M.map(m => `<div><small>${esc(hij(m.date))}</small><b>الاجتماع رقم (${ar(m.no)})</b><span>${esc((m.agenda || [])[0] || '')}</span><span class="pacts" style="position:static;display:inline-flex;gap:4px"><button class="btn sm" data-gcrep="${esc(m.id)}">المحضر</button><button class="btn sm ghost" data-gcmeet="${esc(m.id)}">تعديل</button><button class="btn sm ghost" data-gcmdel="${esc(m.id)}" aria-label="حذف">✕</button></span></div>`).join('')}</div>` : '<p class="small muted">ما فيه اجتماعات بعد.</p>'}</section>`;
+    ${M.length ? `<div class="fx-rows act">${M.map(m => `<div><small>${esc(hij(m.date))}</small><b>الاجتماع رقم (${ar(m.no)})</b><span>${esc((m.agenda || [])[0] || '')}</span><span class="pacts" style="position:static;display:inline-flex;gap:4px"><button class="btn sm" data-gcrep="${esc(m.id)}">المحضر</button><button class="btn sm ghost" data-gcrep="${esc(m.id)}" data-blank="1">نسخة للتوقيع</button><button class="btn sm ghost" data-gcmeet="${esc(m.id)}">تعديل</button><button class="btn sm ghost" data-gcmdel="${esc(m.id)}" aria-label="حذف">✕</button></span></div>`).join('')}</div>` : '<p class="small muted">ما فيه اجتماعات بعد.</p>'}</section>`;
 }
 function gcMeetForm(id) { const c = gcom(); const isNew = id === 'new'; const m = isNew ? { no: Math.max(0, ...c.meets.map(x => x.no || 0)) + 1, date: todayH(), purpose: '', agenda: [], recs: [] } : c.meets.find(x => x.id === id); if (!m) return; const L = a => (a || []).join('\n');
   const bg = openSheet((isNew ? 'الاجتماع رقم (' : 'تعديل الاجتماع رقم (') + ar(m.no) + ')', `<div class="form">
@@ -3637,9 +3639,10 @@ document.addEventListener('change', async e => { const k = e.target.dataset && e
   try { toast('جارٍ تجهيز التوقيع…'); const id = await putImage(await signPrep(e.target.files[0])); await gcSave(d => { d.sigs = d.sigs || {}; d.sigs[k] = id; }); toast('انحفظ التوقيع'); rerender(); } catch (er) { toast(errT(er)); } });
 document.addEventListener('click', async e => { const b = e.target.closest('[data-gcsigdel]'); if (!b) return; e.preventDefault(); await gcSave(d => { d.sigs = d.sigs || {}; delete d.sigs[b.dataset.gcsigdel]; }); toast('انحذف التوقيع'); rerender(); });
 document.addEventListener('click', async e => {
-  const b = e.target.closest('[data-gcmem],[data-gcedit],[data-gcmeet],[data-gcrep],[data-gcmdel]'); if (!b || b.closest('#sheetbg')) return; e.preventDefault(); const d0 = b.dataset;
+  const b = e.target.closest('[data-gcmem],[data-gcedit],[data-gcmeet],[data-gcrep],[data-gcmdel],[data-gcdec]'); if (!b || b.closest('#sheetbg')) return; e.preventDefault(); const d0 = b.dataset;
+  if (d0.gcdec) { await openReport(gcPages().dec, 'قرار-تشكيل-لجنة-التوجيه' + (d0.blank ? '-للتوقيع' : ''), GC_C); if (d0.blank) blankSigs(); return; }
   if (d0.gcmem) return gcMemForm(); if (d0.gcedit) return gcEditForm(); if (d0.gcmeet) return gcMeetForm(d0.gcmeet);
-  if (d0.gcrep) { const m = gcom().meets.find(x => x.id === d0.gcrep); if (m) openReport(gcMeetPage(m), 'محضر-لجنة-التوجيه-' + m.no, GC_C); return; }
+  if (d0.gcrep) { const m = gcom().meets.find(x => x.id === d0.gcrep); if (m) { await openReport(gcMeetPage(m), 'محضر-لجنة-التوجيه-' + m.no + (d0.blank ? '-للتوقيع' : ''), GC_C); if (d0.blank) blankSigs(); } return; }
   if (d0.gcmdel) { if (!confirm('أحذف الاجتماع؟')) return; await gcSave(d => { d.meets = d.meets.filter(x => x.id !== d0.gcmdel); d.del = (d.del || []).concat(d0.gcmdel); }); toast('انحذف الاجتماع'); return rerender(); }
 });
 /* ── خطط الأسابيع والمناسبات (ملف الانضباط) ── */
@@ -4039,9 +4042,10 @@ function fxBinder(sec) {
   const anonOpt = sec === 'ind' || sec === 'ach' || sec === 'disc';
   openSheet('طباعة: ' + FX[sec].t, `<p class="small muted">سجل واحد جاهز للطباعة: غلاف، ثم فهرس، ثم كل الأجزاء بالترتيب وأرقام الصفحات.</p>
     <div class="form"><label class="f"><span>العام الدراسي</span><input id="bf_y" value="${esc(acadYear())}"></label><label class="f"><span>الفترة</span><select id="bf_t">${['العام كاملاً'].concat(PTERM).map(t => `<option>${t}</option>`).join('')}</select></label>
-    ${anonOpt ? '<label class="chk full" style="--sc:var(--good)"><input type="checkbox" id="bf_an"><span>إخفاء أسماء الطالبات (تطلع الحروف الأولى بس)</span></label>' : ''}</div>
+    ${anonOpt ? '<label class="chk full" style="--sc:var(--good)"><input type="checkbox" id="bf_an"><span>إخفاء أسماء الطالبات (تطلع الحروف الأولى بس)</span></label>' : ''}
+    <label class="chk full" style="--sc:var(--good)"><input type="checkbox" id="bf_bl"><span>نسخة للتوقيع الورقي: بدون تواقيع ولا ختم، وخاناتها فاضية للتوقيع باليد</span></label></div>
     <div class="toolbar"><button class="btn primary" type="submit">إعداد السجل</button></div>`,
-    async f => { const o = { year: f.querySelector('#bf_y').value.trim(), term: f.querySelector('#bf_t').value, anon: !!(f.querySelector('#bf_an') || {}).checked }; S.binOpt = o; S.after = null; setTimeout(() => openReport(buildBinder(sec, o), 'سجل-' + SEC_FILE[sec], FX[sec].c), 50); }, `--c:${FX[sec].c};--cs:#f4f7f6`);
+    async f => { const o = { year: f.querySelector('#bf_y').value.trim(), term: f.querySelector('#bf_t').value, anon: !!(f.querySelector('#bf_an') || {}).checked }; S.binOpt = o; S.after = null; const bl = !!(f.querySelector('#bf_bl') || {}).checked; setTimeout(async () => { await openReport(buildBinder(sec, o), 'سجل-' + SEC_FILE[sec] + (bl ? '-للتوقيع' : ''), FX[sec].c); if (bl) blankSigs(); }, 50); }, `--c:${FX[sec].c};--cs:#f4f7f6`);
 }
 
 document.addEventListener('click', async e => {

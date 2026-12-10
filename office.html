@@ -2757,14 +2757,15 @@ function parseAbsSheet(txt) {
   });
   return { rows: out, bad };
 }
-const nTok = n => norm(n).replace(/[ئ]/g, 'ي').replace(/ؤ/g, 'و').replace(/عبد\s+/g, 'عبد').split(' ').filter(t => t && !/^(بن|ابن|بنت|ال|آل)$/.test(t)).map(t => t.replace(/^ال(?=..)/, '').replace(/ء$/, ''));
+const nTok = n => norm(n).replace(/[ئ]/g, 'ي').replace(/ؤ/g, 'و').replace(/عبد\s+/g, 'عبد').replace(/(^|\s)ابو\s+/g, '$1ابو').split(' ').filter(t => t && !/^(بن|ابن|بنت|ال|آل)$/.test(t)).map(t => t.replace(/^ال(?=..)/, '').replace(/ء$/, ''));
 function subseq(a, b) { let i = 0; for (const t of b) if (t === a[i]) i++; return i === a.length; }
 function nameMatch(a, b) { const x = nTok(a), y = nTok(b); if (!x.length || !y.length || x[0] !== y[0]) return false; return x.length <= y.length ? subseq(x, y) : subseq(y, x); }
 function bestStu(pool, r) {
   const g = pool.filter(s => !r.grade || !s.grade || s.grade === r.grade); const nn = norm(r.name);
   const ex = g.find(s => norm(s.name || s.studentName) === nn); if (ex) return ex;
   const sub = g.filter(s => nameMatch(r.name, s.name || s.studentName)); if (sub.length === 1) return sub[0];
-  const t = nTok(r.name); const two = g.filter(s => { const u = nTok(s.name || s.studentName); return u[0] === t[0] && u[1] === t[1]; }); return two.length === 1 ? two[0] : null;
+  const t = nTok(r.name); const two = g.filter(s => { const u = nTok(s.name || s.studentName); return u[0] === t[0] && u[1] === t[1]; }); if (two.length === 1) return two[0];
+  const fl = t.length > 2 ? g.filter(s => { const u = nTok(s.name || s.studentName); return u.length > 2 && u[0] === t[0] && u[u.length - 1] === t[t.length - 1]; }) : []; return fl.length === 1 ? fl[0] : null;
 }
 function findFile(r) { const L = list('absence'); const b = bestStu(L.filter(a => !a.closed), r) || bestStu(L.filter(a => a.closed), r); if (b) return b;
   const g = L.filter(a => (!r.grade || !a.grade || a.grade === r.grade) && (nameMatch(r.name, a.studentName) || norm(a.studentName) === norm(r.name)));

@@ -1409,7 +1409,7 @@ function setCount(id, val) {
   clearTimeout(cntTimer); cntTimer = setTimeout(() => {
     const doc = DB.docs[S.param]; if (!doc) return; const a = doc.data; const k = id === 'cu' ? 'u' : 'x'; const before = k === 'u' ? unex(a) : exc(a); const v = Math.max(0, Math.min(200, +val || 0)); if (v === before) return;
     const hit = [3, 5, 10].find(t => before < t && v >= t);
-    absUpdate(d => { if (d.u == null) { d.u = unex(d); d.x = exc(d); } d[k] = v; d.upd = todayH(); }, hit ? `وصلت ${ar(hit)} أيام ${k === 'u' ? 'بدون عذر' : 'بعذر'}: راجعي الإجراءات` : 'تم التحديث');
+    absUpdate(d => { if (d.u == null) { d.u = unex(d); d.x = exc(d); } d[k] = v; d.upd = todayH(); const o = cumOther({ name: d.studentName, grade: d.grade }, null); d.manK = o.x + '|' + o.u; }, hit ? `وصلت ${ar(hit)} أيام ${k === 'u' ? 'بدون عذر' : 'بعذر'}: راجعي الإجراءات` : 'تم التحديث');
   }, 450);
 }
 function stepDate_(k) {
@@ -2841,12 +2841,12 @@ function reconcile(m) {
   const miss = [], behind = [];
   (m.list || []).forEach((r, i) => { const o = cumOther(r, m.id); const cx = o.x + r.x, cu = o.u + r.u; const f = findFile(r);
     if (!f) { if ((cx >= 3 || cu >= 3)) miss.push({ r, i, cx, cu }); }
-    else if (cu > unex(f) || cx > exc(f)) behind.push({ r, i, f, cx, cu }); });
+    else if ((cu > unex(f) || cx > exc(f)) && f.manK !== cx + '|' + cu) behind.push({ r, i, f, cx, cu }); });
   return { miss, behind };
 }
 /* اعتماد أرقام الكشف تلقائياً للطالبات اللي لهن ملفات (بدون ضغط على كل وحدة) */
 async function amAutoSync(m) { if (S.amSyncing) return 0; S.amSyncing = true; let n = 0, re = 0;
-  try { const { behind } = reconcile(m); const rows = []; behind.forEach(x => { const f = x.f; const dd = JSON.parse(JSON.stringify(DB.docs[f.id].data)); dd.u = Math.max(unex(f), x.cu); dd.x = Math.max(exc(f), x.cx); dd.upd = todayH(); if (dd.closed) { dd.closed = false; re++; } rows.push({ id: f.id, kind: 'absence', data: dd }); });
+  try { const { behind } = reconcile(m); const rows = []; behind.forEach(x => { const f = x.f; const dd = JSON.parse(JSON.stringify(DB.docs[f.id].data)); dd.u = Math.max(unex(f), x.cu); dd.x = Math.max(exc(f), x.cx); dd.upd = todayH(); delete dd.manK; if (dd.closed) { dd.closed = false; re++; } rows.push({ id: f.id, kind: 'absence', data: dd }); });
     if (rows.length) { await saveMany(rows); n = rows.length; } } catch (e) { toast(errT(e)); } finally { S.amSyncing = false; }
   return { n, re }; }
 async function amOpenAll(m) { const { miss } = reconcile(m); const made = new Set(); const rows = miss.filter(x => { if (findFile(x.r)) return false; const k = norm(x.r.name) + '|' + x.r.grade; if (made.has(k)) return false; made.add(k); return true; }).map(x => { const st = findStu(x.r); return { id: uid('abs'), kind: 'absence', data: { studentId: st ? st.id : '', studentName: st ? st.name : x.r.name, grade: x.r.grade, section: st ? st.section || x.r.section : x.r.section, u: x.cu, x: x.cx, consec: false, done: {}, log: [], closed: false, upd: todayH() } }; });

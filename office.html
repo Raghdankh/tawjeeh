@@ -4379,6 +4379,7 @@ const CERT_THEMES = {
   geo:     { t: 'هندسي أزرق',      sw: ['#2a4d8f', '#9cc3e6'], seal: 'navy', T: { c0: '#ffffff', c1: '#f1f5fa', title: '#223f75', name: '#2a5ea8', ink: '#1d2433', muted: '#5b6478', accent: '#3d6fb8' } },
   emerald: { t: 'زمردي وذهبي',     sw: ['#1f5e4a', '#c9a24a'], seal: 'gold', T: { c0: '#ffffff', c1: '#f2f7f4', title: '#1f5e4a', name: '#a87a1e', ink: '#1f2a22', muted: '#56665a', accent: '#c29a3e' } },
   lilac:   { t: 'بنفسجي ناعم',     sw: ['#8b6bb8', '#cdb8e6'], seal: 'lilac', T: { c0: '#ffffff', c1: '#f6f2fb', title: '#4e3480', name: '#7a52b0', ink: '#2b2438', muted: '#6c637b', accent: '#9a7cc9' } },
+  nafs:    { t: 'نافس (هندسي بحلقات حمراء)', sw: ['#2a2f6e', '#d23a3f'], seal: 'navy', T: { c0: '#ffffff', c1: '#ffffff', title: '#2a2f6e', name: '#2a2f6e', ink: '#2b2f3a', muted: '#5d6170', accent: '#d23a3f' } },
   classic: { t: 'كلاسيكي مزخرف',   sw: ['#3b3b3b', '#b8902f'], seal: 'gold', T: { c0: '#fffdf8', c1: '#f4efe4', title: '#2b2b2b', name: '#8f6a1c', ink: '#2b2420', muted: '#6d6258', accent: '#a8843a' } }
 };
 const HMONTHS = ['محرم', 'صفر', 'ربيع الأول', 'ربيع الآخر', 'جمادى الأولى', 'جمادى الآخرة', 'رجب', 'شعبان', 'رمضان', 'شوال', 'ذو القعدة', 'ذو الحجة'];
@@ -4386,6 +4387,7 @@ const CB_COLS = [['#1f3a68', 'كحلي'], ['#2b2b2b', 'أسود'], ['#8f5410', '
 const certBgs = () => ((DB.docs['myfile-certbg'] && DB.docs['myfile-certbg'].data.items) || []);
 const certThemeList = () => [['green', 'الأخضر', ['#2f7a4b', '#e3f1e6']], ['gold', 'الذهبي', ['#b0822a', '#f5ead2']]].concat(Object.entries(CERT_THEMES).map(([k, v]) => [k, v.t, v.sw]), certBgs().map(b => [b.k, b.name || 'تصميمي', [b.col || '#1f3a68', '#c9a24a']]));
 const _imgCache = {};
+let _nafsP = null; const nafsLogo = () => _nafsP || (_nafsP = new Promise(r => { const im = new Image(); im.onload = () => r(im); im.onerror = () => { _nafsP = null; r(null); }; im.src = 'nafs-logo.png'; }));
 let _moeP = null; const moeLogo = () => _moeP || (_moeP = new Promise(r => { const im = new Image(); im.onload = () => r(im); im.onerror = () => { _moeP = null; r(null); }; im.src = 'moe-logo.png'; }));
 async function loadImgEl(id) { if (_imgCache[id]) return _imgCache[id]; const src = await getImage(id); if (!src) return null; return _imgCache[id] = await new Promise(r => { const im = new Image(); im.onload = () => r(im); im.onerror = () => r(null); im.src = src; }); }
 function cbPalette(col) { const light = col === '#ffffff'; return { c0: '#ffffff', c1: '#ffffff', title: col, name: light ? '#ffe9a8' : col === '#2b2b2b' ? '#8f6a1c' : col, ink: light ? '#ffffff' : '#2b2420', muted: light ? 'rgba(255,255,255,.85)' : '#5d5650', accent: light ? '#ffe9a8' : col === '#1f3a68' || col === '#2b2b2b' ? '#b8902f' : col }; }
@@ -4477,7 +4479,26 @@ function frameClassic(x, W, H) {
   curl(60, 60, 1, 1); curl(W - 60, 60, -1, 1); curl(60, H - 60, 1, -1); curl(W - 60, H - 60, -1, -1);
   [[W / 2, 78], [W / 2, H - 78]].forEach(([cx, cy]) => { x.fillStyle = '#fffdf8'; x.fillRect(cx - 90, cy - 14, 180, 28); x.fillStyle = '#b8902f'; x.save(); x.translate(cx, cy); x.rotate(Math.PI / 4); x.fillRect(-10, -10, 20, 20); x.restore(); x.strokeStyle = '#3b3b3b'; x.lineWidth = 2; [-1, 1].forEach(s => { x.beginPath(); x.moveTo(cx + s * 22, cy); x.quadraticCurveTo(cx + s * 50, cy - 16, cx + s * 80, cy); x.stroke(); }); });
 }
-const CERT_FRAMES = { navy: frameNavy, wave: frameWave, luxe: frameLuxe, floral: frameFloral, geo: frameGeo, emerald: frameEmerald, lilac: frameLilac, classic: frameClassic };
+function frameNafs(x, W, H) {
+  /* رسومات هندسية باهتة في الخلفية */
+  x.save(); x.strokeStyle = '#9aa0ad'; x.globalAlpha = .2; x.lineWidth = 2;
+  const poly = (pts, close) => { x.beginPath(); pts.forEach((p, i) => i ? x.lineTo(p[0], p[1]) : x.moveTo(p[0], p[1])); if (close) x.closePath(); x.stroke(); };
+  poly([[430, 640], [900, 560], [700, 760]], true); x.beginPath(); x.arc(470, 634, 60, -0.2, 0.45); x.stroke();
+  for (let i = 0; i < 6; i++) poly([[1220 + i * 40, 520 + i * 26], [1420 + i * 40, 520 + i * 26]]);
+  poly([[1150, 1000], [1400, 620]]); poly([[1400, 620], [1372, 662]]); poly([[1400, 620], [1408, 668]]);
+  const hx = 1100, hy = 1170, hr = 130, hp = []; for (let i = 0; i < 6; i++) hp.push([hx + hr * Math.cos(i * Math.PI / 3), hy + hr * .55 * Math.sin(i * Math.PI / 3)]); poly(hp, true); hp.slice(0, 3).forEach((p, i) => poly([p, hp[i + 3]]));
+  x.beginPath(); x.arc(760, 980, 150, Math.PI * 1.05, Math.PI * 1.6); x.stroke(); poly([[640, 900], [880, 1080]]);
+  x.restore();
+  /* الإطار المزدوج بزوايا مشطوفة */
+  const fr = (m, c, lw) => { const k = 60; x.strokeStyle = c; x.lineWidth = lw; x.beginPath(); x.moveTo(m + k, m); x.lineTo(W - m - k, m); x.lineTo(W - m, m + k); x.lineTo(W - m, H - m - k); x.lineTo(W - m - k, H - m); x.lineTo(m + k, H - m); x.lineTo(m, H - m - k); x.lineTo(m, m + k); x.closePath(); x.stroke(); };
+  fr(62, '#8d93a0', 4); fr(84, '#c3c7cf', 2);
+  /* حلقات حمراء في الزوايا */
+  const ring = (cx, cy, rot) => { x.save(); x.translate(cx, cy); x.rotate(rot); x.lineWidth = 7; x.strokeStyle = '#d23a3f'; x.beginPath(); x.ellipse(0, 0, 92, 46, 0, 0, Math.PI * 2); x.stroke(); x.lineWidth = 4; x.strokeStyle = '#f2a6aa'; x.beginPath(); x.ellipse(0, 0, 70, 30, 0, 0, Math.PI * 2); x.stroke(); x.restore(); };
+  ring(92, 92, -0.5); ring(W - 92, 92, 0.5); ring(92, H - 92, 0.5); ring(W - 92, H - 92, -0.5);
+  /* خط فاصل قصير أعلى وأسفل الإطار */
+  [[62], [H - 62]].forEach(([y]) => { x.fillStyle = '#ffffff'; x.fillRect(W / 2 - 150, y - 8, 300, 16); x.fillStyle = '#d23a3f'; x.fillRect(W / 2 - 110, y - 5, 70, 10); x.fillStyle = '#2f8a4e'; x.fillRect(W / 2 - 35, y - 5, 70, 10); x.fillStyle = '#2a2f6e'; x.fillRect(W / 2 + 40, y - 5, 70, 10); });
+}
+const CERT_FRAMES = { navy: frameNavy, nafs: frameNafs, wave: frameWave, luxe: frameLuxe, floral: frameFloral, geo: frameGeo, emerald: frameEmerald, lilac: frameLilac, classic: frameClassic };
 
 async function fontsReady() { if (document.fonts && document.fonts.load) { try { await Promise.all([document.fonts.load('700 100px "Amiri"', 'شهادة'), document.fonts.load('400 50px "Amiri"', 'شهادة')]); } catch (e) {} } }
 /* قص الفراغ (الأبيض أو الشفاف) حول صورة الختم عشان مقاسه يكون مقاس الختم نفسه */
@@ -4501,7 +4522,8 @@ async function drawCertCanvas(o) {
   const hideHdr = CB && CB.hdr === false, hideSeal = (CB && CB.seal === false) || !!o.noSeal;
   x.direction = 'rtl'; x.textBaseline = 'alphabetic';
   if (!hideHdr) { x.textAlign = 'right'; x.fillStyle = T.muted; x.font = '700 34px ' + NS; x.fillText('المملكة العربية السعودية', W - 225, 232); x.font = '400 34px ' + NS; x.fillText('وزارة التعليم', W - 225, 278); x.fillText(S.school, W - 225, 324);
-  x.textAlign = 'left'; x.fillText('التاريخ: ' + o.date, 225, 232); }
+  x.textAlign = 'left'; x.fillText('التاريخ: ' + o.date, 225, o.theme === 'nafs' ? 372 : 232); }
+  if (o.theme === 'nafs') { const nl = await nafsLogo(); if (nl) { const lh = 210, lw = Math.min(nl.width * lh / nl.height, 330); x.drawImage(nl, 200, 118, lw, lw * nl.height / nl.width); } }
   { const lg = await moeLogo(); if (lg) { const lh = 175, lw = lg.width * lh / lg.height; x.drawImage(lg, W / 2 - lw / 2, 128, lw, lh); } }
   x.textAlign = 'center'; x.save(); x.shadowColor = 'rgba(0,0,0,.12)'; x.shadowOffsetY = 4; x.shadowBlur = 6; x.fillStyle = T.title;
   let ts = 140; x.font = '700 ' + ts + 'px ' + NS; while (x.measureText(o.title).width > W - 700 && ts > 80) { ts -= 6; x.font = '700 ' + ts + 'px ' + NS; } x.fillText(o.title, W / 2, 440); x.restore();

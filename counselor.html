@@ -1470,8 +1470,8 @@ function viewRefs() {
         <div class="sechead"><h3>المعلمات (${N(M.teachers.length)})</h3></div>
         <p class="small muted">تدخل كل معلمة باسمها وآخر ٤ أرقام من هويتها. الأرقام تُحفظ مشفّرة، ولا تظهر لأحد حتى لك.</p>
         ${M.teachers.length ? `<div class="mtlist">${M.teachers.map(t => M.editT === t.id
-          ? `<form class="mt-row" data-mform="pin" data-id="${t.id}"><b>${esc(t.name)}</b><input class="inp" id="m-pin" inputmode="numeric" maxlength="4" placeholder="الأرقام الجديدة" style="direction:ltr;width:9em"><button class="btn sm primary">حفظ</button><button type="button" class="btn sm ghost" data-act="m-tedit" data-id="">إلغاء</button></form>`
-          : `<div class="mt-row"><b>${esc(t.name)}</b><span class="row" style="gap:4px"><button class="btn sm ghost" data-act="m-tedit" data-id="${t.id}">تغيير الأرقام</button><button class="btn sm ghost danger" data-act="m-tdel" data-id="${t.id}">${M.confirmT === t.id ? 'اضغطي للتأكيد' : 'حذف'}</button></span></div>`).join('')}</div>`
+          ? `<form class="mt-row" data-mform="pin" data-id="${t.id}"><input class="inp" id="m-tname" value="${esc(t.name)}" style="flex:1;min-width:10em" aria-label="اسم المعلمة"><input class="inp" id="m-pin" inputmode="numeric" maxlength="4" placeholder="الأرقام (اتركيها فاضية)" style="direction:ltr;width:12em" aria-label="آخر ٤ أرقام"><button class="btn sm primary">حفظ</button><button type="button" class="btn sm ghost" data-act="m-tedit" data-id="">إلغاء</button></form>`
+          : `<div class="mt-row"><b>${esc(t.name)}</b><span class="row" style="gap:4px"><button class="btn sm ghost" data-act="m-tedit" data-id="${t.id}">تعديل</button><button class="btn sm ghost danger" data-act="m-tdel" data-id="${t.id}">${M.confirmT === t.id ? 'اضغطي للتأكيد' : 'حذف'}</button></span></div>`).join('')}</div>`
           : '<p class="small" style="color:var(--bad);font-weight:600">لم تُضف أي معلمة بعد، فلن تستطيع المعلمات الدخول.</p>'}
         <form data-mform="addt" style="display:grid;gap:8px">
           <label class="field"><span class="small">إضافة معلمات: سطر لكل معلمة، الاسم ثم فاصلة ثم آخر ٤ أرقام</span>
@@ -1595,7 +1595,7 @@ document.addEventListener('click', async e => {
       if (x.status === 'new') x.status = 'active';
       persist(x); toast('أُضيفت لسجل الجلسات كمتابعة مع المعلمة');
     }
-    else if (a === 'm-tedit') { M.editT = id ? +id : null; renderMain(); const i = $('#m-pin'); if (i) i.focus(); }
+    else if (a === 'm-tedit') { M.editT = id ? +id : null; renderMain(); const i = $('#m-tname'); if (i) i.focus(); }
     else if (a === 'm-tdel') {
       if (M.confirmT !== +id) { M.confirmT = +id; renderMain(); return; }
       await sbq(M.sb.from('masar_teachers').delete().eq('id', id)); M.confirmT = null; await loadTeachers(); renderMain(); toast('حُذفت المعلمة، وإحالاتها السابقة باقية');
@@ -1621,9 +1621,12 @@ document.addEventListener('submit', async e => {
     else toast(`أُضيفت ${N(added.length)} معلمة`);
   }
   if (f === 'pin') {
-    const v = toEn($('#m-pin').value.trim());
-    if (!/^[0-9]{4}$/.test(v)) { toast(M_ERR.pin_4_digits); return; }
-    try { await sbq(M.sb.rpc('masar_save_teacher', { p_id: +e.target.dataset.id, p_name: null, p_pin: v })); M.editT = null; renderMain(); toast('تغيّرت الأرقام'); }
+    const v = toEn($('#m-pin').value.trim()), id = +e.target.dataset.id, old = (M.teachers.find(t => t.id === id) || {}).name || '';
+    const nm = ($('#m-tname') ? $('#m-tname').value : old).replace(/\s+/g, ' ').trim();
+    if (!nm) { toast('اكتبي اسم المعلمة'); return; }
+    if (v && !/^[0-9]{4}$/.test(v)) { toast(M_ERR.pin_4_digits); return; }
+    if (nm === old && !v) { M.editT = null; renderMain(); return; }
+    try { await sbq(M.sb.rpc('masar_save_teacher', { p_id: id, p_name: nm === old ? null : nm, p_pin: v || null })); const t = M.teachers.find(t => t.id === id); if (t) t.name = nm; M.editT = null; renderMain(); toast(nm !== old && v ? 'تعدّل الاسم والأرقام' : nm !== old ? 'تعدّل الاسم، والأرقام مثل ما هي' : 'تغيّرت الأرقام'); }
     catch (er) { toast(errT(er)); }
   }
 });

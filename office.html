@@ -2222,7 +2222,7 @@ const CS_DIAG = {
   1: 'يرجع غياب الطالبة إلى وعكة صحية راجعت فيها المستوصف في اليوم الأول فقط، ولم تُستكمل المراجعة في بقية الأيام فلم يُقبل غيابها بعذر',
   2: 'غياب الطالبة لظرف صحي موثق بتقرير طبي', 3: 'يتأثر حضور الطالبة بظروف أسرية', 4: 'تغيبت الطالبة بسبب السفر مع الأسرة', 5: 'يتأثر حضور الطالبة بالسهر واضطراب مواعيد النوم',
   6: 'تظهر لدى الطالبة قلة رغبة في الحضور للمدرسة', 7: 'يتأثر حضور الطالبة بمشكلات مع زميلاتها', 8: 'يتأثر حضور الطالبة ببعد المسكن أو صعوبة المواصلات', 9: 'يظهر تهاون من الأسرة في متابعة حضور الطالبة' };
-const csNeed = a => unex(a) >= 3 ? 'req' : exc(a) >= 3 ? 'opt' : '';
+const csNeed = a => unex(a) >= 3 ? 'req' : '';
 function csSuggest(id, a) {
   const u = unex(a), x = exc(a), K = absCauses(id, a), R = [];
   if (u >= 3) R.push(CS_R[0]); if (x >= 3 && K.has('health')) R.push(CS_R[2]); if (K.has('family')) R.push(CS_R[3]); if (K.has('travel')) R.push(CS_R[4]); if (K.has('sleep')) R.push(CS_R[5]);
@@ -2237,12 +2237,11 @@ const csDate = a => (a.cs && a.cs.date) || (() => { const s = (a.log || []).filt
 function csDiag(c) { const D = (c.reasons || []).map(r => CS_R.indexOf(r)).filter(i => i >= 0).map(i => CS_DIAG[i]); return D.length ? D.join('، و') + '.' : '—'; }
 async function csMut(fn, msg) { const id = S.param; const a = DB.docs[id].data; const c = csCur(id, a); fn(c); await absUpdate(d => { d.cs = c; }, msg || ''); }
 function csHTML(a) {
-  const id = S.param; const nd = csNeed(a); if (!nd && !a.cs) return '';
-  if (nd === 'opt' && !a.cs && !S.csOpen) return `<section class="panel" style="gap:6px"><div class="head"><h3>دراسة الحالة</h3><span class="pill" style="--pc:var(--muted);--ps:var(--line)">اختيارية: غيابها بعذر (المادة ٣٣)</span><span class="sp"></span><button class="btn sm" data-csopen="1">＋ إضافة دراسة حالة</button></div></section>`;
+  const id = S.param; if (!csNeed(a)) return '';
   const c = csCur(id, a); const sugg = !a.cs;
   const one = (k, v, on) => `<button type="button" class="apchip${on ? ' on' : ''}" data-cs1="${k}" data-v="${esc(v)}" aria-pressed="${on}">${on ? '✓ ' : ''}${esc(v)}</button>`;
   const many = (k, v, on) => `<button type="button" class="apchip${on ? ' on' : ''}" data-csm="${k}" data-v="${esc(v)}" aria-pressed="${on}">${on ? '✓ ' : ''}${esc(v)}</button>`;
-  return `<section class="panel apbox" style="border-color:var(--abs)"><div class="head"><h3>دراسة الحالة</h3>${nd === 'req' ? '<span class="pill" style="--pc:var(--bad);--ps:var(--bad-soft)">مطلوبة: ٣ أيام بدون عذر (المادة ٣٤)</span>' : ''}${sugg ? '<span class="pill" style="--pc:var(--good);--ps:var(--good-soft)">مقترحة حسب ملفها</span>' : ''}<span class="sp"></span>${sugg ? '<button class="btn sm primary" data-cssave="1">اعتماد</button>' : ''}<button class="btn sm" data-act="csRep">طباعة دراسة الحالة</button></div>
+  return `<section class="panel apbox" style="border-color:var(--abs)"><div class="head"><h3>دراسة الحالة</h3><span class="sp"></span>${sugg ? '<button class="btn sm primary" data-cssave="1">اعتماد</button>' : ''}<button class="btn sm" data-act="csRep">طباعة دراسة الحالة</button></div>
     <p class="tiny muted" style="margin:0">اضغطي على الخيار المناسب وينحفظ على طول. الإجراءات المتخذة (التحويل والجلسات والتواصل) تنسحب من ملفها لحالها.</p>
     <div><b class="small">سبب الغياب</b><div class="apchips">${CS_R.map(r => many('reasons', r, (c.reasons || []).includes(r))).join('')}</div></div>
     <div><b class="small">تعيش مع</b><div class="apchips">${CS_LIVE.map(v => one('live', v, c.live === v)).join('')}</div></div>
@@ -3076,7 +3075,7 @@ function binderParts(sec) {
     const files = list('absence').sort((a, b) => unex(b) - unex(a) || String(a.studentName).localeCompare(String(b.studentName), 'ar'));
     P.push({ t: 'ملفات الطالبات متكررات الغياب', div: 1 });
     P.push({ t: 'قائمة الملفات', h: () => `<div class="a4">${repHead('ملفات الطالبات متكررات الغياب')}<table><thead><tr><th>م</th><th>الطالبة</th><th>الصف</th><th>بدون عذر</th><th>بعذر</th></tr></thead><tbody>${files.map((a, i) => `<tr><td>${ar(i + 1)}</td><td>${esc(a.studentName)}</td><td>${esc((a.grade || '') + ' ' + (a.section || ''))}</td><td>${ar(unex(a))}</td><td>${ar(exc(a))}</td></tr>`).join('') || '<tr><td colspan="5">لا توجد ملفات</td></tr>'}</tbody></table>${repSigs()}</div>` });
-    files.forEach(a => P.push({ t: a.studentName, sub: 1, h: () => { const keep = S.param; S.param = a.id; const ad = DB.docs[a.id].data; const h = absReport() + (a.plan ? apReport(ad) : '') + ((csNeed(ad) === 'req' || ad.cs) && !(S.binOpt && S.binOpt.pub) ? csReport(ad, a.id) : ''); S.param = keep; return h; } }));
+    files.forEach(a => P.push({ t: a.studentName, sub: 1, h: () => { const keep = S.param; S.param = a.id; const ad = DB.docs[a.id].data; const h = absReport() + (a.plan ? apReport(ad) : '') + (csNeed(ad) && !(S.binOpt && S.binOpt.pub) ? csReport(ad, a.id) : ''); S.param = keep; return h; } }));
   } else if (sec === 'daily') {
     const rows = list('daily').sort((a, b) => String(a.date).localeCompare(String(b.date)) || String(a.time || '').localeCompare(String(b.time || '')));
     P.push({ t: 'سجل الحالات اليومية الطارئة', h: () => dayLogReport(rows, 'سجل الحالات اليومية الطارئة') });
@@ -4931,7 +4930,6 @@ document.addEventListener('click', async e => {
       else { p.steps = p.steps || []; const i = p.steps.findIndex(s => s.t === v); if (i >= 0) p.steps.splice(i, 1); else p.steps.push({ t: v, date: '', who: apWho(v), done: false }); } }); return; }
   if (d.apadd) { const inp = document.querySelector(`[data-apin="${d.apadd}"]`); const v = inp && inp.value.trim(); if (!v) return; apMut(p => { if (d.apadd === 'g') p.goals = lines(p.goals).concat(v).join('\n'); else { p.steps = p.steps || []; if (!p.steps.some(s => s.t === v)) p.steps.push({ t: v, date: '', who: apWho(v), done: false }); } }); return; }
   if (d.apfol) { apMut(p => { p.follow = d.apfol; }); return; }
-  if (d.csopen) { S.csOpen = 1; rerender(); return; }
   if (d.cssave) { csMut(() => {}, 'اعتُمدت دراسة الحالة'); return; }
   if (d.cs1) { const k = d.cs1, v = d.v; csMut(c => { c[k] = v; }); return; }
   if (d.csm) { const k = d.csm, v = d.v; csMut(c => { c[k] = c[k] || []; c[k] = c[k].includes(v) ? c[k].filter(z => z !== v) : c[k].concat(v); }); return; }

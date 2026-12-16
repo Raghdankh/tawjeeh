@@ -1359,7 +1359,9 @@ function impPanel(a) {
     <p class="tiny muted" style="margin:0;display:flex;gap:12px;flex-wrap:wrap"><span><i style="display:inline-block;width:10px;height:10px;background:#C0392B;border-radius:2px"></i> بدون عذر</span><span><i style="display:inline-block;width:10px;height:10px;background:#7BC48F;border-radius:2px"></i> بعذر</span><span>من كشوف الغياب الشهرية</span></p></section>`;
 }
 /* ═════════ تحتاج متابعة: زاد غيابها أو تكرر غيابها في آخر ثلاثة شهور ═════════ */
+const WATCH_ON = false; /* مخفية مؤقتاً بطلب الموجهة، ترجع بتغييرها إلى true */
 function concern(a) {
+  if (!WATCH_ON) return null;
   const T = stuTrend(a); if (!T || T.length < 2) return null; const L = T[T.length - 1], P = T[T.length - 2];
   const peakU = Math.max(0, ...T.slice(0, -1).map(z => z.u)), peakX = Math.max(0, ...T.slice(0, -1).map(z => z.x));
   if (L.u >= 2 && L.u > P.u && L.u >= peakU) return { k: 'up', T, last: L, prev: P };
@@ -1399,9 +1401,9 @@ function vAbsence() {
       <div class="tile" style="--tc:var(--good)"><b class="num">${ar(cnt(a => a.x >= 3))}</b><span>٣ أيام فأكثر بعذر</span></div>
       <div class="tile" style="--tc:var(--bad)"><b class="num">${ar(cnt(a => a.st >= 3))}</b><span>غياب متصل ٣ أيام فأكثر</span></div>
       <div class="tile" style="--tc:var(--abs)"><b class="num">${ar(cnt(a => a.p > 0))}</b><span>ملفات فيها إجراءات ناقصة</span></div>
-      <div class="tile" style="--tc:#B42318;cursor:pointer" data-act="absWatch"><b class="num">${ar(rows.filter(a => a.watch && a.watch.k !== 'upx').length)}</b><span>تحتاج متابعة خاصة</span></div>
+      ${WATCH_ON ? `<div class="tile" style="--tc:#B42318;cursor:pointer" data-act="absWatch"><b class="num">${ar(rows.filter(a => a.watch && a.watch.k !== 'upx').length)}</b><span>تحتاج متابعة خاصة</span></div>` : ''}
       <div class="tile" style="--tc:#1E7A46;cursor:pointer" data-act="absImp"><b class="num">${ar(rows.filter(a => a.imp).length)}</b><span>انتظمت أو قلّ غيابها</span></div></div>
-    <div class="subtabs">${[['all', 'المفتوحة'], ['watch', 'تحتاج متابعة (' + ar(rows.filter(a => a.watch && a.watch.k !== 'upx').length) + ')'], ['imp', 'انتظمت أو قلّ غيابها (' + ar(rows.filter(a => a.imp).length) + ')'], ['pending', 'إجراءات ناقصة'], ['consec', 'غياب متصل'], ...ABS_MISS.map(z => [z[0], z[2], cnt(a => a.miss.includes(z[0]))]).filter(z => z[2]).map(z => [z[0], z[1] + ' (' + ar(z[2]) + ')']), ['3', 'بدون عذر ٣+'], ['5', 'بدون عذر ٥+'], ['10', 'بدون عذر ١٠+'], ['e3', 'بعذر ٣+'], ['low', 'أقل من ٣ أيام'], ['closed', 'المغلقة']].map(([k, t]) => `<button data-absf="${k}" aria-selected="${f === k}">${t}</button>`).join('')}</div>
+    <div class="subtabs">${[['all', 'المفتوحة'], ...(WATCH_ON ? [['watch', 'تحتاج متابعة (' + ar(rows.filter(a => a.watch && a.watch.k !== 'upx').length) + ')']] : []), ['imp', 'انتظمت أو قلّ غيابها (' + ar(rows.filter(a => a.imp).length) + ')'], ['pending', 'إجراءات ناقصة'], ['consec', 'غياب متصل'], ...ABS_MISS.map(z => [z[0], z[2], cnt(a => a.miss.includes(z[0]))]).filter(z => z[2]).map(z => [z[0], z[1] + ' (' + ar(z[2]) + ')']), ['3', 'بدون عذر ٣+'], ['5', 'بدون عذر ٥+'], ['10', 'بدون عذر ١٠+'], ['e3', 'بعذر ٣+'], ['low', 'أقل من ٣ أيام'], ['closed', 'المغلقة']].map(([k, t]) => `<button data-absf="${k}" aria-selected="${f === k}">${t}</button>`).join('')}</div>
     ${shown.length ? (() => { const card = a => { const [pc, ps] = levelColors(a.n); const grp = a.n >= 3 ? 'u' : a.x >= 3 ? 'e' : '';
         return `<a class="rec" href="#absence/${a.id}" style="text-decoration:none;color:inherit;--c:${a.watch && a.watch.k !== 'upx' ? '#B42318' : a.imp ? IMP_T[a.imp.k][1] : grp === 'u' ? pc : grp === 'e' ? 'var(--good)' : 'var(--muted)'}"><div class="t"><b>${esc(a.studentName)}</b></div>${a.watch || a.imp ? `<div class="meta">${watchBadge(a.watch)}${impBadge(a.imp)}</div>` : ''}
       <div class="meta"><span class="chip">${esc(a.grade || '')} ${esc(a.section || '')}</span><span class="pill" style="--pc:${a.n ? pc : 'var(--muted)'};--ps:${a.n ? ps : 'var(--sunk)'};${grp === 'u' ? 'font-weight:800' : ''}">بدون عذر: ${ar(a.n)}</span><span class="pill" style="--pc:${a.x ? 'var(--good)' : 'var(--muted)'};--ps:${a.x ? 'var(--good-soft)' : 'var(--sunk)'};${grp === 'e' ? 'font-weight:800' : ''}">بعذر: ${ar(a.x)}</span>${a.st >= 3 ? `<span class="pill" style="--pc:var(--bad);--ps:var(--bad-soft)">غياب متصل</span>` : ''}</div>

@@ -548,6 +548,19 @@ button,label,.btn,.clpick,.clpick *,.presets,.presets *,.chip,.chips,.subtabs,na
 .dcol{margin:0;padding-inline-start:22px;line-height:1.9}.dcol li{margin:2px 0}
 .qrlist{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:10px}.qrrow{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-inline-start:4px solid var(--qc);border-radius:12px;padding:8px}
 .qrprev{width:74px;height:74px;flex:none;display:grid;place-items:center;background:#fff;border-radius:8px}.qrprev svg{width:74px;height:74px}.qrinf{flex:1;display:grid;gap:3px;min-width:0}.qrinf input{width:100%;font-size:.8rem;padding:6px 8px}
+.a4.qrcards{padding:8mm 9mm;gap:0}.a4.qrcards .qcg{display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:92mm;flex:1}
+.a4.qrcards .qc{border:1.2px dashed #9aa3a1;padding:3.5mm;display:flex;break-inside:avoid}
+.a4.qrcards .qci{flex:1;border:2px solid var(--qc);border-radius:16px;overflow:hidden;display:flex;flex-direction:column;align-items:center;background:#fff}
+.a4.qrcards .qch{align-self:stretch;background:var(--qc);color:#fff;display:flex;align-items:center;gap:9px;padding:8px 12px;min-height:16mm}
+.a4.qrcards .qch i{width:34px;height:34px;flex:none;border-radius:50%;background:rgba(255,255,255,.2);display:grid;place-items:center}
+.a4.qrcards .qch i svg{width:21px;height:21px;fill:none;stroke:#fff;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.a4.qrcards .qch b{font-size:16.5px;line-height:1.35;font-weight:700}
+.a4.qrcards .qcb{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;padding:6px 8px 0}
+.a4.qrcards .qcq{padding:5px;border-radius:10px;border:2px solid var(--qc)}.a4.qrcards .qcq svg{width:40mm;height:40mm;display:block}
+.a4.qrcards .qce{display:flex;flex-direction:column;align-items:center;gap:2px}.a4.qrcards .qce svg{width:19mm;height:19mm;display:block}.a4.qrcards .qce small{font-size:10.5px;font-weight:700;color:var(--qc)}
+.a4.qrcards .qcs{font-size:11.5px;color:#4d5c5a;text-align:center;padding:2px 10px;line-height:1.5}
+.a4.qrcards .qcf{align-self:stretch;display:flex;justify-content:space-between;align-items:center;font-size:10px;color:#5b6b69;border-top:1px solid #e3e8e7;padding:4px 10px;margin-top:3px}
+.a4.qrcards .qcf b{color:var(--qc);font-weight:700}
 .a4.qrboard .qrhint{text-align:center;margin:-4px 0 12px;color:#5b6b69;font-size:13px}.a4.qrboard .qrgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px}
 .a4.qrboard .qrcard{border:1.5px solid var(--qc);border-top:7px solid var(--qc);border-radius:14px;padding:8px 12px 10px;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;break-inside:avoid}
 .a4.qrboard .qrcard b{color:var(--qc);font-size:16px}.a4.qrboard .qrcard span{font-size:11.5px;color:#5b6b69}.a4.qrboard .qrimg svg{width:132px;height:132px;display:block}
@@ -3964,9 +3977,17 @@ function qrBoard(big) { const L = qrItems().filter(x => qrLink(x)); const per = 
   return pages.map(pg => `<div class="a4 qrboard${big ? ' big' : ''}">${repHead('الملفات الرقمية للتوجيه الطلابي')}<p class="qrhint">وجّهي كاميرا الجوال نحو الكود لفتح الملف</p>
     <div class="qrgrid">${pg.map(x => `<div class="qrcard" style="--qc:${QR_COL[x.k] || '#555'}"><b>${esc(x.t)}</b><div class="qrpair"><div class="qrimg">${QRMini.svg(qrLink(x), { color: '#16302d' })}</div>${QR_VIEW[x.k] && qrOk(x.url) ? `<div class="qrev">${QRMini.svg(x.url.trim(), { color: '#16302d' })}<small>الشواهد</small></div>` : ''}</div><span>${esc(x.sub || '')}</span></div>`).join('')}</div></div>`).join('');
 }
+const QR_IC = { gcom: 'gcom', rights: 'rights', plans: 'plans', disc: 'disc', ach: 'ach', ind: 'ind', grp: 'grp', council: 'council' };
+const qrIcon = k => (FX[QR_IC[k]] && FX[QR_IC[k]].ic) || { prog: SEC_IC.programs, vals: SEC_IC.values, fam: SEC_IC.family }[k] || '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>';
+function qrCards() { const L = qrItems().filter(x => qrLink(x)); const pages = [];
+  for (let i = 0; i < L.length; i += 6) pages.push(L.slice(i, i + 6));
+  return pages.map(pg => `<div class="a4 qrcards"><div class="qcg">${pg.map(x => `<div class="qc"><div class="qci" style="--qc:${QR_COL[x.k] || '#0E7F7B'}"><div class="qch"><i><svg viewBox="0 0 24 24">${qrIcon(x.k)}</svg></i><b>${esc(x.t)}</b></div>
+    <div class="qcb"><div class="qcq">${QRMini.svg(qrLink(x), { color: '#16302d' })}</div>${QR_VIEW[x.k] && qrOk(x.url) ? `<div class="qce">${QRMini.svg(x.url.trim(), { color: '#16302d' })}<small>الشواهد</small></div>` : ''}</div>
+    <div class="qcs">${esc(x.sub || '')}</div><div class="qcf"><span>وجّهي كاميرا الجوال نحو الكود</span><b>التوجيه الطلابي · ${esc(S.school)}</b></div></div></div>`).join('')}</div></div>`).join('');
+}
 function qrPrintForm() { if (!qrItems().some(x => qrLink(x))) { toast('الصقي رابط واحد على الأقل'); return; }
-  openSheet('طباعة لوحة الأكواد', `<div class="f full"><span>الحجم</span><div class="clpick"><label><input type="radio" name="qrsz" value="8" checked><span>٨ أكواد في الصفحة</span></label><label><input type="radio" name="qrsz" value="4"><span>٤ أكواد كبيرة في الصفحة</span></label></div></div>
-    <div class="toolbar"><button class="btn primary" type="submit">عرض اللوحة</button></div>`, async f => { const big = (f.querySelector('[name=qrsz]:checked') || {}).value === '4'; S.after = null; setTimeout(() => openReport(qrBoard(big), 'أكواد-الملفات-الرقمية', '#0E7F7B'), 50); });
+  openSheet('طباعة لوحة الأكواد', `<div class="f full"><span>الحجم</span><div class="clpick"><label><input type="radio" name="qrsz" value="8" checked><span>٨ أكواد في الصفحة</span></label><label><input type="radio" name="qrsz" value="4"><span>٤ أكواد كبيرة في الصفحة</span></label><label><input type="radio" name="qrsz" value="cards"><span>بطاقات للقص (٦ في الصفحة)</span></label></div></div>
+    <div class="toolbar"><button class="btn primary" type="submit">عرض اللوحة</button></div>`, async f => { const v = (f.querySelector('[name=qrsz]:checked') || {}).value; S.after = null; setTimeout(() => v === 'cards' ? openReport(qrCards(), 'بطاقات-أكواد-الملفات', '#0E7F7B') : openReport(qrBoard(v === '4'), 'أكواد-الملفات-الرقمية', '#0E7F7B'), 50); });
 }
 function qrAddForm() { openSheet('إضافة ملف للوحة', `<div class="form"><label class="f full"><span>اسم الملف</span><input id="qa_t" placeholder="مثلاً: ملف الشواهد — المؤشر الأول"></label><label class="f full"><span>وصف قصير (اختياري)</span><input id="qa_s"></label><label class="f full"><span>الرابط</span><input id="qa_u" dir="ltr" inputmode="url" placeholder="https://drive.google.com/..."></label></div>
   <div class="toolbar"><button class="btn primary" type="submit">إضافة</button></div>`, async f => { const t = f.querySelector('#qa_t').value.trim(), u = f.querySelector('#qa_u').value.trim(); if (!t) throw new Error('اكتبي اسم الملف'); if (u && !qrOk(u)) throw new Error('الرابط لازم يبدأ بـ https://');

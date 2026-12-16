@@ -1328,11 +1328,41 @@ function absMiss(a) {
   if (!a.home && !absContacts(a.id, a).length) m.push('nocon');
   return m;
 }
+/* ═════════ مؤشر الانتظام: يقارن غياب الطالبة في كل شهر من كشوف الغياب المستوردة ═════════ */
+function stuTrend(a) {
+  const M = list('absmonth').filter(m => /^absm-\d{4}-\d{2}$/.test(m.id)).sort((p, q) => p.id.localeCompare(q.id)); if (M.length < 2) return null;
+  const nm = a.studentName || a.name || '';
+  const hit = o => a.studentId && o.studentId ? o.studentId === a.studentId : (o.grade === a.grade && (norm(o.name) === norm(nm) || nameMatch(o.name, nm) || looseMatch(o.name, nm) || looseMatch(nm, o.name)));
+  return M.map(m => { let u = 0, x = 0; (m.list || []).forEach(o => { if (hit(o)) { u += +o.u || 0; x += +o.x || 0; } }); return { id: m.id, t: HM[+m.id.slice(-2) - 1] || '', u, x, n: u + x }; });
+}
+function improve(a) {
+  const T = stuTrend(a); if (!T) return null; const L = T[T.length - 1], E = T.slice(0, -1); const peak = Math.max(0, ...E.map(z => z.n)); if (!peak) return null;
+  if (L.n === 0) return { k: T.length >= 3 && T[T.length - 2].n === 0 ? 'reg2' : 'reg', T, peak, last: L };
+  if (peak >= 3 && L.n <= Math.floor(peak / 2)) return { k: 'down', T, peak, last: L };
+  return null;
+}
+const IMP_T = { reg2: ['انتظمت في الحضور', '#1E7A46', '#E1F3E8'], reg: ['انتظمت هذا الشهر', '#2E8B57', '#E8F5EC'], down: ['قلّ غيابها', '#1F6FA8', '#E3EFF8'] };
+const IMP_IC = { reg2: '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="currentColor"/><path d="M6.5 12.5l3.5 3.5 7.5-8" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  reg: '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M7 12.5l3.2 3.2L17 9" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  down: '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M3 6l6.5 6.5 4-4L21 16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M15 16h6v-6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>' };
+function impBadge(I, big) {
+  if (!I) return ''; const [t, c, s] = IMP_T[I.k]; const sub = I.k === 'down' ? ` ${ar(I.peak)} ← ${ar(I.last.n)}` : '';
+  return `<span class="pill impb" style="--pc:${c};--ps:${s};font-weight:800;display:inline-flex;align-items:center;gap:5px;${big ? 'font-size:1rem;padding:6px 14px;border:2px solid ' + c : 'border:1.5px solid ' + c}">${IMP_IC[I.k]}${t}${sub}</span>`;
+}
+function impPanel(a) {
+  const T = stuTrend(a); if (!T || !T.some(z => z.n)) return ''; const I = improve(a); const mx = Math.max(1, ...T.map(z => z.n)); const c = I ? IMP_T[I.k][1] : 'var(--abs)';
+  const msg = !I ? '' : I.k === 'reg2' ? `ما غابت ولا يوم في آخر شهرين (${esc(T[T.length - 2].t)} و${esc(I.last.t)}) بعد ما كان غيابها ${ar(I.peak)} ${I.peak > 2 && I.peak < 11 ? 'أيام' : 'يوم'} في أحد الشهور.` : I.k === 'reg' ? `ما غابت ولا يوم في ${esc(I.last.t)}، بعد ما كان غيابها ${ar(I.peak)} ${I.peak > 2 && I.peak < 11 ? 'أيام' : 'يوم'} في أحد الشهور.` : `نزل غيابها من ${ar(I.peak)} ${I.peak > 2 && I.peak < 11 ? 'أيام' : 'يوم'} إلى ${ar(I.last.n)} في ${esc(I.last.t)}.`;
+  return `<section class="panel" style="${I ? 'border:2px solid ' + c + ';background:' + IMP_T[I.k][2] : ''}"><div class="head"><h3>مؤشر الانتظام</h3><span class="sp"></span>${impBadge(I, true)}</div>
+    ${msg ? `<p style="margin:0;font-weight:700;color:${c}">${msg}</p>` : ''}
+    <div style="display:flex;gap:10px;align-items:flex-end;height:120px;padding:6px 4px 0">${T.map((z, i) => { const last = i === T.length - 1; const h = z.n ? Math.max(10, Math.round(z.n / mx * 86)) : 4; const col = z.n === 0 ? '#2E8B57' : last && I ? c : '#C9532A';
+      return `<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0"><b class="num" style="font-size:.95rem;color:${col}">${ar(z.n)}</b><div style="width:70%;max-width:46px;height:${h}px;border-radius:6px 6px 2px 2px;background:${col}" title="بدون عذر ${z.u} · بعذر ${z.x}"></div><span class="tiny muted" style="white-space:nowrap">${esc(z.t)}</span></div>`; }).join('')}</div>
+    <p class="tiny muted" style="margin:0">أيام الغياب في كل شهر (بعذر وبدون عذر) من كشوف الغياب الشهرية.</p></section>`;
+}
 function vAbsence() {
   if (S.sub.abs === 'monthly') return vAbsMonthly();
-  const rows = list('absence').map(a => ({ ...a, n: unex(a), x: exc(a), p: pending(a), st: maxStreak(a), miss: absMiss(a) })).sort((a, b) => b.n - a.n || b.x - a.x || a.studentName.localeCompare(b.studentName, 'ar'));
+  const rows = list('absence').map(a => ({ ...a, n: unex(a), x: exc(a), p: pending(a), st: maxStreak(a), miss: absMiss(a), imp: improve(a) })).sort((a, b) => b.n - a.n || b.x - a.x || a.studentName.localeCompare(b.studentName, 'ar'));
   const f = S.filter.abs || 'all';
-  const shown = rows.filter(a => f === 'low' ? !a.closed && a.n < 3 && a.x < 3 : f === 'all' ? !a.closed : f === 'closed' ? a.closed : f === 'pending' ? !a.closed && a.p > 0 : f === 'consec' ? !a.closed && a.st >= 3 : ABS_MISS.some(z => z[0] === f) ? a.miss.includes(f) : f[0] === 'e' ? !a.closed && a.x >= +f.slice(1) : !a.closed && a.n >= +f);
+  const shown = rows.filter(a => f === 'low' ? !a.closed && a.n < 3 && a.x < 3 : f === 'all' ? !a.closed : f === 'closed' ? a.closed : f === 'pending' ? !a.closed && a.p > 0 : f === 'consec' ? !a.closed && a.st >= 3 : f === 'imp' ? !!a.imp : ABS_MISS.some(z => z[0] === f) ? a.miss.includes(f) : f[0] === 'e' ? !a.closed && a.x >= +f.slice(1) : !a.closed && a.n >= +f);
   const cnt = fn => rows.filter(a => !a.closed && fn(a)).length;
   return `<div class="head"><h1><span class="dot"></span>التعامل مع حالات الغياب</h1><span class="sp"></span>${absDupGroups().length ? `<button class="btn" data-act="absDedup" style="border-color:var(--bad);color:var(--bad)">دمج الملفات المكررة (${ar(absDupGroups().reduce((s, g) => s + g.length - 1, 0))})</button>` : ''}<button class="btn" data-act="refPaste">تواريخ الإحالة</button><button class="btn" data-binder="absence">📁 الملف الشامل</button><button class="btn wa" data-act="absWA">📲 مراسلة أولياء الأمور</button><button class="btn" data-act="absFill">✓ تعبئة الإجراءات</button><button class="btn" data-act="absSesAll">＋ جلسات فردية</button><button class="btn" data-sesfix="1">ضبط تواريخ الجلسات</button><button class="btn" data-planall="1">اعتماد الخطط المقترحة</button><button class="btn" data-act="absRefs">تواريخ الإجراءات</button><button class="btn primary" data-act="absAdd">＋ ملف غياب</button></div>
     ${absSubtabs('files')}
@@ -1343,10 +1373,11 @@ function vAbsence() {
       <div class="tile" style="--tc:var(--z3)"><b class="num">${ar(cnt(a => a.n >= 10))}</b><span>١٠ أيام فأكثر بدون عذر</span></div>
       <div class="tile" style="--tc:var(--good)"><b class="num">${ar(cnt(a => a.x >= 3))}</b><span>٣ أيام فأكثر بعذر</span></div>
       <div class="tile" style="--tc:var(--bad)"><b class="num">${ar(cnt(a => a.st >= 3))}</b><span>غياب متصل ٣ أيام فأكثر</span></div>
-      <div class="tile" style="--tc:var(--abs)"><b class="num">${ar(cnt(a => a.p > 0))}</b><span>ملفات فيها إجراءات ناقصة</span></div></div>
-    <div class="subtabs">${[['all', 'المفتوحة'], ['pending', 'إجراءات ناقصة'], ['consec', 'غياب متصل'], ...ABS_MISS.map(z => [z[0], z[2], cnt(a => a.miss.includes(z[0]))]).filter(z => z[2]).map(z => [z[0], z[1] + ' (' + ar(z[2]) + ')']), ['3', 'بدون عذر ٣+'], ['5', 'بدون عذر ٥+'], ['10', 'بدون عذر ١٠+'], ['e3', 'بعذر ٣+'], ['low', 'أقل من ٣ أيام'], ['closed', 'المغلقة']].map(([k, t]) => `<button data-absf="${k}" aria-selected="${f === k}">${t}</button>`).join('')}</div>
+      <div class="tile" style="--tc:var(--abs)"><b class="num">${ar(cnt(a => a.p > 0))}</b><span>ملفات فيها إجراءات ناقصة</span></div>
+      <div class="tile" style="--tc:#1E7A46;cursor:pointer" data-act="absImp"><b class="num">${ar(rows.filter(a => a.imp).length)}</b><span>انتظمت أو قلّ غيابها</span></div></div>
+    <div class="subtabs">${[['all', 'المفتوحة'], ['imp', 'انتظمت أو قلّ غيابها (' + ar(rows.filter(a => a.imp).length) + ')'], ['pending', 'إجراءات ناقصة'], ['consec', 'غياب متصل'], ...ABS_MISS.map(z => [z[0], z[2], cnt(a => a.miss.includes(z[0]))]).filter(z => z[2]).map(z => [z[0], z[1] + ' (' + ar(z[2]) + ')']), ['3', 'بدون عذر ٣+'], ['5', 'بدون عذر ٥+'], ['10', 'بدون عذر ١٠+'], ['e3', 'بعذر ٣+'], ['low', 'أقل من ٣ أيام'], ['closed', 'المغلقة']].map(([k, t]) => `<button data-absf="${k}" aria-selected="${f === k}">${t}</button>`).join('')}</div>
     ${shown.length ? (() => { const card = a => { const [pc, ps] = levelColors(a.n); const grp = a.n >= 3 ? 'u' : a.x >= 3 ? 'e' : '';
-        return `<a class="rec" href="#absence/${a.id}" style="text-decoration:none;color:inherit;--c:${grp === 'u' ? pc : grp === 'e' ? 'var(--good)' : 'var(--muted)'}"><div class="t"><b>${esc(a.studentName)}</b></div>
+        return `<a class="rec" href="#absence/${a.id}" style="text-decoration:none;color:inherit;--c:${a.imp ? IMP_T[a.imp.k][1] : grp === 'u' ? pc : grp === 'e' ? 'var(--good)' : 'var(--muted)'}"><div class="t"><b>${esc(a.studentName)}</b></div>${a.imp ? `<div class="meta">${impBadge(a.imp)}</div>` : ''}
       <div class="meta"><span class="chip">${esc(a.grade || '')} ${esc(a.section || '')}</span><span class="pill" style="--pc:${a.n ? pc : 'var(--muted)'};--ps:${a.n ? ps : 'var(--sunk)'};${grp === 'u' ? 'font-weight:800' : ''}">بدون عذر: ${ar(a.n)}</span><span class="pill" style="--pc:${a.x ? 'var(--good)' : 'var(--muted)'};--ps:${a.x ? 'var(--good-soft)' : 'var(--sunk)'};${grp === 'e' ? 'font-weight:800' : ''}">بعذر: ${ar(a.x)}</span>${a.st >= 3 ? `<span class="pill" style="--pc:var(--bad);--ps:var(--bad-soft)">غياب متصل</span>` : ''}</div>
       <div class="meta">${a.miss.map(k => `<span class="pill" style="--pc:var(--bad);--ps:var(--bad-soft);font-weight:800">${ABS_MISS.find(z => z[0] === k)[1]}</span>`).join('')}${a.p ? `<span class="chip" style="color:var(--bad)">${ar(a.p)} إجراء ناقص</span>` : '<span class="chip" style="color:var(--good)">الإجراءات مكتملة</span>'}</div></a>`; };
       if (!['all', 'pending', 'closed'].includes(f)) return `<div class="list">${shown.map(card).join('')}</div>`;
@@ -1386,12 +1417,13 @@ function vAbsenceOne() {
   const a = doc.data; const n = unex(a), x = exc(a), st = maxStreak(a); const [pc, ps] = levelColors(n); const done = a.done || {};
   return `<a class="btn ghost" href="#absence" style="align-self:flex-start">→ كل ملفات الغياب</a>
     <div class="stu-head"><div class="bigcount" style="--pc:${pc};--ps:${ps}"><div><b class="num">${ar(n)}</b><small>بدون عذر</small></div></div>
-      <div style="flex:1;min-width:200px"><h1 style="font-size:1.4rem">${esc(a.studentName)}</h1><p class="muted">${esc(a.grade || '')} ${esc(a.section || '')} · بعذر: <b class="num">${ar(x)}</b> · درجة المواظبة المتوقعة: <b class="num">${ar(Math.max(0, 100 - n))}</b> من ١٠٠</p><p class="small" style="margin-top:4px">تاريخ التحويل: <b>${a.ref ? esc(hij(a.ref)) : '—'}</b> <button class="btn sm ghost" data-act="absRef">✎ ${a.ref ? 'تعديل' : 'إضافة'}</button></p>${(() => { const m = absMiss({ ...a, id }); return m.length ? `<p class="small" style="margin-top:6px;background:var(--bad-soft);color:var(--bad);border-radius:10px;padding:6px 10px;font-weight:700">ملاحظة: ${m.map(k => ABS_MISS.find(z => z[0] === k)[1]).join('، ')}.</p>` : ''; })()}</div>
+      <div style="flex:1;min-width:200px"><h1 style="font-size:1.4rem">${esc(a.studentName)}</h1>${impBadge(improve(a), true)}<p class="muted">${esc(a.grade || '')} ${esc(a.section || '')} · بعذر: <b class="num">${ar(x)}</b> · درجة المواظبة المتوقعة: <b class="num">${ar(Math.max(0, 100 - n))}</b> من ١٠٠</p><p class="small" style="margin-top:4px">تاريخ التحويل: <b>${a.ref ? esc(hij(a.ref)) : '—'}</b> <button class="btn sm ghost" data-act="absRef">✎ ${a.ref ? 'تعديل' : 'إضافة'}</button></p>${(() => { const m = absMiss({ ...a, id }); return m.length ? `<p class="small" style="margin-top:6px;background:var(--bad-soft);color:var(--bad);border-radius:10px;padding:6px 10px;font-weight:700">ملاحظة: ${m.map(k => ABS_MISS.find(z => z[0] === k)[1]).join('، ')}.</p>` : ''; })()}</div>
       <div class="toolbar"><button class="btn hint" data-act="absAI" title="اقتراحات" aria-label="اقتراحات">✦</button><button class="btn wa" data-act="absWA1">📲 واتساب</button><button class="btn" data-act="absRep">التقرير</button><button class="btn" data-act="absClose">${a.closed ? 'إعادة فتح' : 'إغلاق الملف'}</button><button class="btn danger" data-del="${id}" data-back="#absence">حذف</button></div></div>
     <section class="panel"><div class="head"><h3>عدد أيام الغياب</h3><span class="sp"></span><span class="tiny muted">${a.upd ? 'آخر تحديث: ' + esc(hij(a.upd)) : ''}</span></div>
       <div class="ctrs">${counterHTML('cu', 'بدون عذر', n, 'var(--z3)')}${counterHTML('cx', 'بعذر', x, 'var(--good)')}</div>
       <label class="chk" style="--sc:var(--bad)"><input type="checkbox" data-consec="1" ${st >= 3 ? 'checked' : ''}><span>الغياب بدون عذر متصل ٣ أيام أو أكثر</span></label>
       <p class="small" style="background:var(--z1s);color:var(--ink);border-radius:10px;padding:8px 12px">في نفس يوم الغياب: التواصل مع ولي الأمر برسالة نصية أو مكالمة هاتفية للاستفسار عن سبب الغياب.</p></section>
+    ${impPanel(a)}
     ${st >= 3 ? `<section class="panel" style="border-color:var(--bad);background:var(--bad-soft)"><h3 style="color:var(--bad)">غياب متصل ٣ أيام أو أكثر بدون عذر</h3><p class="small">في حال كانت أيام الغياب متصلة (٣ أيام أو أكثر) تخاطب المدرسة الجهات ذات الاختصاص.</p>
       <div class="steprow"><label class="chk" style="--sc:var(--bad)"><input type="checkbox" data-step="c-0" ${done['c-0'] ? 'checked' : ''}><span>${CONSEC_ITEM}</span></label>${roleTag(a, 'c-0')}</div></section>` : ''}
     ${pending(a) ? `<div class="toolbar" style="justify-content:flex-start"><button class="btn primary" data-act="absFillOne">✓ تعبئة الإجراءات المستحقة (${ar(pending(a))})</button></div>` : ''}
@@ -5046,6 +5078,7 @@ document.addEventListener('click', async e => {
   else if (act === 'dayLog') { const f = S.filter.day || 'today'; const td = todayH(); const rows = list('daily').filter(r => f === 'today' ? r.date === td : f === 'month' ? String(r.date || '').startsWith(td.slice(0, 7)) : f === 'open' ? r.status !== 'مغلقة' : true).filter(r => (S.filter.dayt || 'all') === 'all' || r.type === S.filter.dayt).sort((a, b) => String(a.date).localeCompare(String(b.date)) || String(a.time || '').localeCompare(String(b.time || ''))); openReport(dayLogReport(rows, 'سجل الحالات اليومية الطارئة' + (f === 'today' ? ' — ' + hij(td) : f === 'month' ? ' — شهر ' + hij(td).replace(/^\S+ /, '') : '')), 'الحالات-الطارئة'); }
   else if (act === 'absRep') { const nm = DB.docs[S.param].data.studentName; openSheet('تقرير الغياب', `<div class="reps"><button type="button" class="rep-btn" data-absrep="all" style="--c:var(--abs)"><b>التقرير الكامل</b><small>إجراءات الموجهة وإجراءات الإدارة، وتوقيع الموجهة والمديرة</small></button><button type="button" class="rep-btn" data-absrep="m" style="--c:var(--abs)"><b>إجراءات الموجهة فقط</b><small>لملف أعمالك: إجراءاتك أنتِ وتوقيعك</small></button></div>`, async () => false, `--c:var(--abs);--cs:var(--abs-soft)`); }
   else if (act === 'csRep') { const a0 = DB.docs[S.param].data; openReport(csReport(a0), 'دراسة-حالة-' + a0.studentName); }
+  else if (act === 'absImp') { S.filter.abs = 'imp'; rerender(); }
   else if (act === 'absFill') absFillForm(null);
   else if (act === 'refPaste') refPasteForm();
   else if (act === 'absDedup') { try { const n = await absMergeDups(); toast(n ? 'اندمج ' + ar(n) + ' ملف مكرر، وكل طالبة صار لها ملف واحد' : 'ما فيه ملفات مكررة'); } catch (er) { toast(errT(er)); } rerender(); }

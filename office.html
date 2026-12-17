@@ -1363,7 +1363,7 @@ function impBadge(I, big) {
   return `<span class="pill impb" style="--pc:${c};--ps:${s};font-weight:800;display:inline-flex;align-items:center;gap:5px;${big ? 'font-size:1rem;padding:6px 14px;border:2px solid ' + c : 'border:1.5px solid ' + c}">${IMP_IC[I.k]}${t}${sub}</span>`;
 }
 function impPanel(a) {
-  const T = stuTrend(a); if (!T || !T.some(z => z.n)) return ''; const I = improve(a); const mx = Math.max(1, ...T.map(z => z.n)); const c = I ? IMP_T[I.k][1] : 'var(--abs)';
+  const T = stuTrend(a); if (!T || !T.some(z => z.n)) return ''; const I = improve(a); if (HIDE_UP && !I) return ''; const mx = Math.max(1, ...T.map(z => z.n)); const c = I ? IMP_T[I.k][1] : 'var(--abs)';
   const msg = !I ? '' : I.k === 'reg2' ? `ما غابت ولا يوم في آخر شهرين (${esc(T[T.length - 2].t)} و${esc(I.last.t)}) بعد ما كان غيابها ${ar(I.peak)} ${I.peak > 2 && I.peak < 11 ? 'أيام' : 'يوم'} في أحد الشهور.` : I.k === 'reg' ? `ما غابت ولا يوم في ${esc(I.last.t)}، بعد ما كان غيابها ${ar(I.peak)} ${I.peak > 2 && I.peak < 11 ? 'أيام' : 'يوم'} في أحد الشهور.` : `نزل غيابها من ${ar(I.peak)} ${I.peak > 2 && I.peak < 11 ? 'أيام' : 'يوم'} إلى ${ar(I.last.n)} في ${esc(I.last.t)}.`;
   return `<section class="panel" style="${I ? 'border:2px solid ' + c + ';background:' + IMP_T[I.k][2] : ''}"><div class="head"><h3>مؤشر الانتظام</h3><span class="sp"></span>${impBadge(I, true)}</div>
     ${msg ? `<p style="margin:0;font-weight:700;color:${c}">${msg}</p>` : ''}
@@ -2435,7 +2435,7 @@ function vAbsMonthly() {
   const head = `<div class="head"><h1><span class="dot"></span>التعامل مع حالات الغياب</h1><span class="sp"></span><button class="btn" data-binder="absence">📁 الملف الشامل</button><button class="btn" data-act="amAdd">＋ شهر يدوياً</button><button class="btn primary" data-act="impOpen">استيراد كشف الشهر</button></div>${absSubtabs('monthly')}`;
   if (!ms.length) return head + `<div class="empty"><b>ما فيه تقارير شهرية بعد</b><span>آخر كل شهر الصقي كشف الغائبات اللي يوصلك، والمنصة تحدّث ملفات الطالبات وتحسب النسبة وتطلع كثيرات الغياب.</span><button class="btn primary" data-act="impOpen">استيراد كشف الشهر</button><button class="btn" data-act="amAdd">أو أدخلي أرقام الصفوف يدوياً</button></div>`;
   const r = DB.docs[sel].data; const c = amCalc(r); const lim = +r.limit || 5;
-  const prevR = ms.find(m => m.hy * 100 + m.hm < r.hy * 100 + r.hm); const pc = prevR ? amCalc(prevR) : null; const diff = pc && pc.rate != null && c.rate != null ? c.rate - pc.rate : null;
+  const prevR = amPrev(ms, r); const pc = prevR ? amCalc(prevR) : null; const diff = pc && pc.rate != null && c.rate != null ? c.rate - pc.rate : null;
   const files = list('absence').filter(a => !a.closed); const over = c.rows.filter(x => x.rate != null && x.rate > lim);
   const pr = r.progId && DB.docs[r.progId] ? DB.docs[r.progId].data : null;
   const absG = {}; (r.list || []).forEach(x => { absG[x.grade] = (absG[x.grade] || 0) + 1; }); const wrongN = c.rows.filter(x => x.n && x.n < (absG[x.grade] || 0)); const totBad = +r.total && (r.list || []).length > +r.total;
@@ -2448,7 +2448,7 @@ function vAbsMonthly() {
       <div class="tscroll"><table class="amt"><thead><tr><th>الصف</th><th>عدد الطالبات</th><th>أيام الغياب</th><th>${c.perG ? 'نسبة الغياب' : 'نصيب الصف من الغياب'}</th><th class="hide-sm">المقارنة</th></tr></thead><tbody>${c.rows.map(x => { const p = pc && pc.rows.find(y => y.grade === x.grade); const d = p && p.rate != null && x.rate != null ? x.rate - p.rate : null; return `<tr><td><b>${esc(x.grade)}</b></td><td>${x.n ? ar(x.n) : '—'}</td><td>${ar(x.a)}</td><td>${x.rate == null ? `<span class="tiny muted">${pct(x.share)} من الغياب</span>` : ''}<span${x.rate == null ? ' hidden' : ''} class="pill" style="--pc:${x.rate != null && x.rate > lim ? 'var(--bad)' : 'var(--ink)'};--ps:${x.rate != null && x.rate > lim ? 'var(--bad-soft)' : 'var(--sunk)'}">${pct(x.rate)}</span><span class="rbar"${x.rate == null ? ' hidden' : ''}><i style="width:${Math.min(100, (x.rate || 0) / Math.max(lim * 2, 0.1) * 100)}%;background:${x.rate != null && x.rate > lim ? 'var(--bad)' : 'var(--abs)'}"></i></span></td><td class="hide-sm">${d == null ? '—' : `<span style="color:${d > 0 ? 'var(--bad)' : 'var(--good)'}">${d > 0 ? '▲' : d < 0 ? '▼' : '='} ${pct(Math.abs(d))}</span>`}</td></tr>`; }).join('')}
         <tr class="tot"><td>المدرسة</td><td>${ar(c.N)}</td><td>${ar(c.A)}</td><td>${pct(c.rate)}</td><td class="hide-sm">${diff == null ? '—' : (diff > 0 ? '▲ ' : '▼ ') + pct(Math.abs(diff))}</td></tr></tbody></table></div><div style="margin-top:12px">${amGradeChart(r, prevR, lim)}</div></section>
     ${absListHTML({ id: sel, ...r })}
-    ${ms.length > 1 ? `<section class="panel"><div class="head"><h3>نسبة الغياب عبر الشهور</h3><span class="sp"></span>${amTrendData(ms).length >= 3 ? '<button class="btn sm primary" data-act="amTrend">تقرير الغياب عبر الشهور</button>' : `<span class="tiny muted">رسم بعذر وبدون عذر يطلع من الشهر الثالث</span>`}</div>${amTrendChart(ms) || amChart(ms, lim)}</section>` : ''}
+    ${ms.length > 1 && !HIDE_UP ? `<section class="panel"><div class="head"><h3>نسبة الغياب عبر الشهور</h3><span class="sp"></span>${amTrendData(ms).length >= 3 ? '<button class="btn sm primary" data-act="amTrend">تقرير الغياب عبر الشهور</button>' : `<span class="tiny muted">رسم بعذر وبدون عذر يطلع من الشهر الثالث</span>`}</div>${amTrendChart(ms) || amChart(ms, lim)}</section>` : ''}
     <section class="panel"><h3>من ملفات الطالبات (حتى الآن)</h3><div class="tiles"><div class="tile" style="--tc:var(--z1)"><b class="num">${ar(files.filter(a => unex(a) >= 3).length)}</b><span>٣ أيام فأكثر بدون عذر</span></div><div class="tile" style="--tc:var(--z2)"><b class="num">${ar(files.filter(a => unex(a) >= 5).length)}</b><span>٥ أيام فأكثر</span></div><div class="tile" style="--tc:var(--z3)"><b class="num">${ar(files.filter(a => unex(a) >= 10).length)}</b><span>١٠ أيام فأكثر</span></div><div class="tile" style="--tc:var(--abs)"><b class="num">${ar(files.filter(a => a.plan).length)}</b><span>لها خطة علاجية</span></div></div></section>
     <section class="panel"><div class="head"><h3>الملاحظات والتوصيات</h3><span class="sp"></span><button class="btn sm" data-act="amEdit">تعديل</button></div>${r.notes || r.recs ? `${r.notes ? `<div><b class="small">ملاحظات</b><ul class="goals" style="list-style:disc">${lines(r.notes).map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>` : ''}${r.recs ? `<div><b class="small">التوصيات</b><ul class="goals" style="list-style:disc">${lines(r.recs).map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>` : ''}` : '<p class="small muted">اكتبي ملاحظاتك عن غياب الشهر وتوصياتك، وتطلع في التقرير.</p>'}</section>
     <button class="btn danger sm" data-del="${sel}" style="align-self:flex-start">حذف بيانات ${esc(amLabel(r))}</button>`;
@@ -2485,6 +2485,8 @@ function absExcuse(L) {
   const uh = L.filter(x => +x.u > 0 && reasonCat(x.reason) === 'ظروف صحية').reduce((s, x) => s + (+x.u || 0), 0);
   return { X, U, T: X + U, uh };
 }
+const HIDE_UP = true; /* إخفاء المقارنات اللي تبين زيادة الغياب مؤقتاً بطلب الموجهة، ترجع بتغييرها إلى false */
+function amPrev(ms, r) { const p = ms.find(m => m.hy * 100 + m.hm < r.hy * 100 + r.hm); if (!p || !HIDE_UP) return p; const a = amCalc(r), b = amCalc(p); return a.rate != null && b.rate != null && a.rate < b.rate ? p : null; }
 function amRecs(r, c, pc, prevR, lim, L, many) {
   const R = []; const X = L.reduce((s, x) => s + x.x, 0), U = L.reduce((s, x) => s + x.u, 0), T = X + U;
   const cats = {}; L.forEach(x => { const k = reasonCat(x.reason); cats[k] = (cats[k] || 0) + x.x + x.u; }); const sh = k => T ? (cats[k] || 0) / T : 0;
@@ -2507,7 +2509,7 @@ function amRecs(r, c, pc, prevR, lim, L, many) {
   return R;
 }
 function amReport(id) {
-  const r = DB.docs[id].data; const c = amCalc(r); const lim = +r.limit || 5; const ms = amMonths(); const prevR = ms.find(m => m.hy * 100 + m.hm < r.hy * 100 + r.hm); const pc = prevR ? amCalc(prevR) : null;
+  const r = DB.docs[id].data; const c = amCalc(r); const lim = +r.limit || 5; const ms = amMonths(); const prevR = amPrev(ms, r); const pc = prevR ? amCalc(prevR) : null;
   const files = list('absence').filter(a => !a.closed); const pr = r.progId && DB.docs[r.progId] ? DB.docs[r.progId].data : null; const sg = amSuggest(id); const L = r.list || [];
   const EX = absExcuse(L); const notes = r.notes ? lines(r.notes) : sg.analysis.filter(x => !/^الأسباب: غير محدد/.test(x) && !/^الغياب بدون عذر/.test(x)).slice(0, 3);
   if (!r.notes && EX.T) { notes.unshift(EX.X >= EX.U ? `أغلب الغياب بأعذار مقبولة رسمياً: ${pct(100 * EX.X / EX.T)} من أيام الغياب بعذر، و${pct(100 * EX.U / EX.T)} بدون عذر.` : `الغياب بعذر مقبول رسمياً ${pct(100 * EX.X / EX.T)} من أيام الغياب، وبدون عذر ${pct(100 * EX.U / EX.T)}.`);
@@ -2542,7 +2544,7 @@ async function amPlan(id) {
 /* ═════════ monthly absence: analysis & suggested plan ═════════ */
 function amSuggest(id) {
   const r = DB.docs[id].data; const c = amCalc(r); const lim = +r.limit || 5; const ms = amMonths();
-  const prevR = ms.find(m => m.hy * 100 + m.hm < r.hy * 100 + r.hm); const pc = prevR ? amCalc(prevR) : null;
+  const prevR = amPrev(ms, r); const pc = prevR ? amCalc(prevR) : null;
   const up = pc && pc.rate != null && c.rate != null && c.rate > pc.rate; const over = c.rate != null && c.rate > lim;
   const L = r.list || []; const X = L.reduce((s, x) => s + x.x, 0), U = L.reduce((s, x) => s + x.u, 0), T = X + U;
   const cats = {}; L.forEach(x => { const k = reasonCat(x.reason); cats[k] = (cats[k] || 0) + x.x + x.u; }); const share = k => T ? 100 * (cats[k] || 0) / T : 0;

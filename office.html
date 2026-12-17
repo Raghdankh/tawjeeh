@@ -2303,16 +2303,18 @@ const CS_DIAG = {
   2: 'غياب الطالبة لظرف صحي موثق بتقرير طبي', 3: 'يتأثر حضور الطالبة بظروف أسرية', 4: 'تغيبت الطالبة بسبب السفر مع الأسرة', 5: 'يتأثر حضور الطالبة بالسهر واضطراب مواعيد النوم',
   6: 'تظهر لدى الطالبة قلة رغبة في الحضور للمدرسة', 7: 'يتأثر حضور الطالبة بمشكلات مع زميلاتها', 8: 'يتأثر حضور الطالبة ببعد المسكن أو صعوبة المواصلات', 9: 'يظهر تهاون من الأسرة في متابعة حضور الطالبة' };
 const csNeed = a => unex(a) >= 3 ? 'req' : '';
+const csMonthR = a => [...new Set(absMonthReasons(a).map(z => String(z.r || '').trim()).filter(Boolean))];
+const csSick = r => r === CS_R[0] || r === CS_R[1] || r === CS_R[2] || (/صحي|مرض|متعب|تعب|كسر|مستشفى|عملية/.test(r) && !/ل(وال|جد|أخ|اخ|أم|ام |أب|اب |خال|عم|أهل|اهل)/.test(r));
 function csSuggest(id, a) {
   const u = unex(a), x = exc(a), K = absCauses(id, a), R = [];
-  R.push(CS_R[0]);
-  const rec = []; if (R.includes(CS_R[0]) || R.includes(CS_R[1])) rec.push(CS_REC[0]); rec.push(CS_REC[1], CS_REC[2]); if (u + x >= 3) rec.push(CS_REC[3]); rec.push(CS_REC[4]);
+  const MR = csMonthR(a); if (MR.length) MR.forEach(r => R.push(r)); else R.push(CS_R[0]);
+  const rec = []; if (R.some(csSick)) rec.push(CS_REC[0]); rec.push(CS_REC[1], CS_REC[2]); if (u + x >= 3) rec.push(CS_REC[3]); rec.push(CS_REC[4]);
   if (u >= 5) rec.push(CS_REC[5]); if (u >= 10 || maxStreak(a) >= 3) rec.push(CS_REC[6]);
-  return { date: '', live: CS_LIVE[0], health: R.some(r => r === CS_R[0] || r === CS_R[1] || r === CS_R[2]) ? CS_HEALTH[1] : CS_HEALTH[0], level: CS_LEVEL[1], reasons: R, rec };
+  return { date: '', live: CS_LIVE[0], health: R.some(csSick) ? CS_HEALTH[1] : CS_HEALTH[0], level: CS_LEVEL[1], reasons: R, rec };
 }
 const csCur = (id, a) => a.cs ? JSON.parse(JSON.stringify(a.cs)) : csSuggest(id, a);
 const csDate = a => (a.cs && a.cs.date) || (() => { const s = (a.log || []).filter(l => l.type === 'session').map(l => l.date).sort()[0]; return s || (refFor(a, 'u-3') ? nextSchoolH(refFor(a, 'u-3')) : a.ref ? nextSchoolH(a.ref) : todayH()); })();
-function csDiag(c) { const D = (c.reasons || []).map(r => CS_R.indexOf(r)).filter(i => i >= 0).map(i => CS_DIAG[i]); return D.length ? D.join('، و') + '.' : '—'; }
+function csDiag(c) { const D = (c.reasons || []).map(r => { const i = CS_R.indexOf(r); return i >= 0 ? CS_DIAG[i] : 'يرجع غياب الطالبة إلى ' + r.replace(/^ظروف صحية/, 'ظروف صحية'); }); return D.length ? D.join('، و') + '.' : '—'; }
 async function csMut(fn, msg) { const id = S.param; const a = DB.docs[id].data; const c = csCur(id, a); fn(c); await absUpdate(d => { d.cs = c; }, msg || ''); }
 function csHTML(a) {
   const id = S.param; if (!csNeed(a)) return '';
@@ -2321,7 +2323,7 @@ function csHTML(a) {
   const many = (k, v, on) => `<button type="button" class="apchip${on ? ' on' : ''}" data-csm="${k}" data-v="${esc(v)}" aria-pressed="${on}">${on ? '✓ ' : ''}${esc(v)}</button>`;
   return `<section class="panel apbox" style="border-color:var(--abs)"><div class="head"><h3>دراسة الحالة</h3><span class="sp"></span>${sugg ? '<button class="btn sm primary" data-cssave="1">اعتماد</button>' : ''}<button class="btn sm" data-act="csRep">طباعة دراسة الحالة</button></div>
     <p class="tiny muted" style="margin:0">اضغطي على الخيار المناسب وينحفظ على طول. الإجراءات المتخذة (التحويل والجلسات والتواصل) تنسحب من ملفها لحالها.</p>
-    <div><b class="small">سبب الغياب</b><div class="apchips">${CS_R.map(r => many('reasons', r, (c.reasons || []).includes(r))).join('')}</div></div>
+    <div><b class="small">سبب الغياب</b><div class="apchips">${[...new Set([...csMonthR(a), ...(c.reasons || []), ...CS_R])].map(r => many('reasons', r, (c.reasons || []).includes(r))).join('')}</div></div>
     <div><b class="small">تعيش مع</b><div class="apchips">${CS_LIVE.map(v => one('live', v, c.live === v)).join('')}</div></div>
     <div><b class="small">الحالة الصحية</b><div class="apchips">${CS_HEALTH.map(v => one('health', v, c.health === v)).join('')}</div></div>
     <div><b class="small">المستوى الدراسي</b><div class="apchips">${CS_LEVEL.map(v => one('level', v, c.level === v)).join('')}</div></div>

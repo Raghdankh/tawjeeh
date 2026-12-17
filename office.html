@@ -1089,9 +1089,10 @@ function evidHTML(photos, link) {
 }
 const MMPX = 96 / 25.4;
 /* shrink each page's content (font, tables, photos together) so it never spills onto a second sheet */
-async function fitPages(root) {
+async function fitPages(root, onProg) {
   try { await document.fonts.ready; } catch (e) {}
-  for (const p of root.querySelectorAll('.a4')) {
+  const PG = [...root.querySelectorAll('.a4')]; let pi = 0;
+  for (const p of PG) { if (++pi % 3 === 0) { if (onProg) onProg(pi, PG.length); await new Promise(r => setTimeout(r, 0)); }
     if (p.matches('.cover,.divider') || p.querySelector('.fitin')) continue;
     const inner = document.createElement('div'); inner.className = 'fitin';
     [...p.childNodes].filter(n => !(n.classList && n.classList.contains('pfoot'))).forEach(n => inner.append(n)); p.prepend(inner);
@@ -1173,8 +1174,10 @@ async function openReport(pagesHTML, fileName, color) {
   document.body.append(bg);
   const pgs = [...bg.querySelectorAll('.a4')]; const many = pgs.length > 1;
   pgs.forEach((p, i) => { if (p.classList.contains('cover')) return; const f = document.createElement('div'); f.className = 'pfoot'; f.innerHTML = `<span>${esc(S.school)} · التوجيه الطلابي</span>${many ? `<span>صفحة ${ar(i + 1)} من ${ar(pgs.length)}</span>` : ''}`; p.append(f); });
-  for (const img of bg.querySelectorAll('img[data-img]')) img.src = await getImage(img.dataset.img);
-  await fitPages(bg); await placeStamps(bg); repZoom(bg); const onR = () => { if (!bg.isConnected) return removeEventListener('resize', onR); repZoom(bg); }; addEventListener('resize', onR);
+  const IM = [...bg.querySelectorAll('img[data-img]')]; const cache = {}; await Promise.all(IM.map(async img => { const k = img.dataset.img; img.src = await (cache[k] || (cache[k] = getImage(k))); }));
+  repZoom(bg); const bar = bg.querySelector('.rep-bar'); const prog = document.createElement('span'); prog.className = 'tiny'; prog.style.cssText = 'color:#fff;align-self:center'; if (pgs.length > 12) bar.append(prog);
+  try { await fitPages(bg, (i, n) => { prog.textContent = `جارٍ ترتيب الصفحات ${ar(i)} من ${ar(n)}`; }); } catch (e) { console.warn(e); }
+  try { prog.textContent = 'جارٍ وضع الأختام…'; await placeStamps(bg); } catch (e) { console.warn(e); } prog.remove(); repZoom(bg); const onR = () => { if (!bg.isConnected) return removeEventListener('resize', onR); repZoom(bg); }; addEventListener('resize', onR);
   bg.addEventListener('click', async e => {
     const b = e.target.closest('[data-rp]'); if (!b) return;
     if (b.dataset.rp === 'close') bg.remove();

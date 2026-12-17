@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>شواهد التقويم الخارجي · التوجيه الطلابي</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap">
+<script src="config.js"></script>
+<script src="masar.js"></script>
+<style>
+:root{color-scheme:light;--bg:#F2F6F5;--card:#fff;--sunk:#E7EFED;--ink:#15211F;--mut:#5A6966;--line:#D5E0DD;--teal:#0B6E5F;--teal2:#0B4F45;--gold:#F2C45F;--red:#B3363B}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 "IBM Plex Sans Arabic",Tahoma,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Amiri,"Sakkal Majalla","Traditional Arabic",serif;line-height:1.3;margin:0;text-wrap:balance}
+p{margin:0}button,input{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+[hidden]{display:none!important}
+.w{max-width:1080px;margin:0 auto;padding-inline:max(16px,env(safe-area-inset-left,0px)) max(16px,env(safe-area-inset-right,0px))}
+.btn{border:0;border-radius:10px;background:var(--teal);color:#fff;font-weight:700;padding:10px 16px;min-height:44px;display:inline-flex;align-items:center;gap:8px;text-decoration:none}
+.btn.g{background:#fff;color:var(--teal);border:1.5px solid var(--teal)}
+.btn.sm{min-height:38px;padding:6px 12px;font-size:14px}
+.btn svg{width:18px;height:18px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.band{background:var(--teal);color:#fff;padding-top:env(safe-area-inset-top,0px)}
+.band .w{padding-block:16px 22px;display:flex;flex-direction:column;gap:10px}
+.lh{display:flex;align-items:center;gap:12px;font-size:13px;opacity:.95}
+.lh img{width:58px;height:auto;background:#fff;border-radius:8px;padding:4px}
+.band h1{font-size:clamp(30px,5vw,46px)}
+.band p{opacity:.92;max-width:60ch}
+
+main{padding-block:18px 50px;display:flex;flex-direction:column;gap:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px}
+.ic{display:flex;flex-direction:column;gap:8px;background:var(--card);border:1px solid var(--line);border-top:6px solid var(--c);border-radius:14px;padding:16px;text-decoration:none;color:inherit;transition:transform .15s}
+.ic:hover{transform:translateY(-2px)}
+.code{font-weight:700;color:var(--c);font-size:15px;unicode-bidi:isolate;direction:ltr;align-self:flex-start}
+.ic h3{font-size:21px}
+.ic .p{font-size:14px;color:var(--mut)}
+.ic .n{font-size:14px;font-weight:600;color:var(--c)}
+
+.back{align-self:flex-start}
+.meta{width:100%;border-collapse:collapse;background:var(--card);border-radius:12px;overflow:hidden;font-size:15px}
+.meta th{background:var(--teal);color:#fff;text-align:right;padding:8px 12px;white-space:nowrap;width:1%;font-weight:600}
+.meta td{padding:8px 12px;border-bottom:1px solid var(--line)}
+.meta .t{font-weight:700;font-size:17px}
+@media(max-width:560px){.meta th{width:auto;white-space:normal}.meta tr{display:grid;grid-template-columns:6.5em minmax(0,1fr)}}
+
+.ev{background:var(--card);border:1px solid var(--line);border-inline-start:5px solid var(--c);border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:12px}
+.ev.empty{border-inline-start-color:var(--line)}
+.evh{display:flex;gap:10px;align-items:flex-start}
+.num{flex:none;width:32px;height:32px;border-radius:50%;background:var(--c);color:#fff;display:grid;place-items:center;font-weight:700}
+.ev.empty .num{background:var(--sunk);color:var(--mut)}
+.evh b{font-size:17px;line-height:1.5}
+.evh .need{display:block;font-size:13px;color:var(--mut);font-weight:500}
+.files{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.f{position:relative;border-radius:10px;overflow:hidden;background:var(--sunk);aspect-ratio:4/3;display:flex;align-items:flex-end;text-decoration:none;color:inherit;border:1px solid var(--line)}
+.f img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.f.doc{flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:10px;text-align:center;background:#fff}
+.f.doc svg{width:40px;height:40px}
+.f.doc span{font-size:12.5px;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.f .x{position:absolute;top:6px;left:6px;width:32px;height:32px;border-radius:50%;border:0;background:rgba(0,0,0,.65);color:#fff;font-size:18px;line-height:1;z-index:2}
+.add{border:2px dashed var(--c);border-radius:10px;aspect-ratio:4/3;display:grid;place-items:center;text-align:center;color:var(--c);font-weight:700;font-size:14px;cursor:pointer;padding:8px;background:color-mix(in srgb,var(--c) 6%,#fff)}
+.add input{display:none}
+.soon{font-size:14px;color:var(--mut)}
+
+.lb{position:fixed;inset:0;z-index:30;background:rgba(10,20,18,.92);display:flex;align-items:center;justify-content:center;padding:max(16px,env(safe-area-inset-top,0px)) 16px max(16px,env(safe-area-inset-bottom,0px))}
+.lb img{max-width:100%;max-height:100%;object-fit:contain;border-radius:6px}
+.lb button{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));left:12px;width:44px;height:44px;border-radius:50%;border:0;background:#fff;color:var(--ink);font-size:22px}
+.lb .nav{top:50%;transform:translateY(-50%);background:rgba(255,255,255,.85)}
+.lb .pv{right:12px;left:auto}.lb .nx{left:12px}
+
+.foot{color:var(--mut);font-size:13px;text-align:center;padding-block:10px 30px;display:flex;flex-direction:column;gap:8px;align-items:center}
+.linkish{border:0;background:none;color:var(--teal);text-decoration:underline;font-weight:600;min-height:44px}
+.modal{position:fixed;inset:0;z-index:40;background:rgba(10,20,18,.5);display:grid;place-items:center;padding:16px}
+.modal form{background:#fff;border-radius:16px;padding:20px;width:min(100%,400px);display:flex;flex-direction:column;gap:12px}
+.modal label{display:flex;flex-direction:column;gap:4px;font-weight:600;font-size:14px}
+.modal input{border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;font-size:16px;direction:ltr}
+.msg{background:#FBE3E4;color:var(--red);border-radius:10px;padding:8px 12px;font-size:14px;font-weight:600}
+.adminbar{background:var(--gold);color:#3b2a00;border-radius:12px;padding:10px 14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-weight:600}
+.adminbar .sp{flex:1}
+.toast{position:fixed;bottom:calc(18px + env(safe-area-inset-bottom,0px));inset-inline:0;margin:auto;width:max-content;max-width:calc(100% - 32px);background:var(--ink);color:#fff;padding:10px 18px;border-radius:12px;z-index:50;font-weight:600}
+
+.qrs{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
+.qc{background:#fff;border:1.5px solid var(--c);border-radius:14px;padding:14px;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;break-inside:avoid}
+.qc img{width:170px;height:170px;image-rendering:pixelated}
+.qc b{font-size:15px;line-height:1.5}
+@media print{.band,.foot,.adminbar,.noprint{display:none!important}body{background:#fff}.qrs{grid-template-columns:repeat(3,1fr)}.qc{border-width:1px}@page{size:A4;margin:10mm}}
+</style>
+</head>
+<body>
+<header class="band"><div class="w">
+ <div class="lh"><img src="moe-logo.png" alt="وزارة التعليم"><div>المملكة العربية السعودية · وزارة التعليم<br>ابتدائية الخنساء برغدان · التوجيه الطلابي</div></div>
+ <h1>شواهد التقويم الخارجي</h1>
+ <p>شواهد التوجيه الطلابي لكل مؤشر، كما في خطة التحسين للعام ١٤٤٨هـ.</p>
+</div></header>
+
+<main class="w" id="app"><p class="soon">جارٍ التحميل…</p></main>
+<div class="foot"><span>ابتدائية الخنساء برغدان · الموجهة الطلابية أ. أمل علي الغامدي</span><button class="linkish" id="admin-btn">دخول الموجهة</button></div>
+<div class="toast" id="toast" hidden></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script>
+{
+const IND=[
+ {code:"1-2-1-1",p:"قيمنا وهويتنا",t:"تعزز المدرسة القيم الإسلامية والهوية الوطنية",d:"الإدارة المدرسية",std:"قيادة العملية التعليمية",c:"#7A4FA0",
+  it:[["توفير أنشطة وبرامج عن القيم الإسلامية والهوية الوطنية","سجل الأنشطة والبرامج + سجل تعزيز السلوك الإيجابي"],["عمل مسابقات وأنشطة متنوعة عن القيم الإسلامية والهوية الوطنية","جدولة المسابقات المدرسية"],["تشجيع المتعلمين وتحفيزهم لتطبيق القيم الإسلامية","سجل المنشورات + سجل التكريم"],["تضمين فقرات في الإذاعة المدرسية عن القيم الإسلامية والهوية الوطنية","تكليف منسقة للإذاعة المدرسية"],["الاحتفاء بالمناسبات الوطنية","جدولة المناسبات الوطنية"],["تصميم منصة تفاعلية لبرامج النشاط الطلابي","منصة إلكترونية تفاعلية"],["مشاركة الأسر في تفعيل وتعزيز القيم الإسلامية والهوية الوطنية","سجل الشراكة المجتمعية"],["تصميم منصة نجوم الخنساء لتحفيز الطالبات للالتزام بالقيم والهوية الوطنية","منصة نجوم الخنساء + سفيرة القيم"]]},
+ {code:"1-2-1-3",p:"انضباطي سر تميزي",t:"تطبق المدرسة إجراءات محددة لدعم الانضباط المدرسي، وتتابع الالتزام بها",d:"الإدارة المدرسية",std:"قيادة العملية التعليمية",c:"#1E6FA8",
+  it:[["نشر قواعد السلوك والمواظبة","سجل قواعد السلوك والمواظبة + منصة انضباط وتميز + سجل المنشورات"],["تطبيق قواعد السلوك والمواظبة","سجل تطبيق قواعد السلوك والمواظبة + سجل التعامل مع حالات الغياب"],["التواصل الفعال مع الأسرة حول أهمية الانضباط المدرسي","سجل التواصل مع أولياء الأمور + منصة انضباط وتميز"],["تكريم المتعلمين المنتظمين بقواعد السلوك والمواظبة","سجل التكريم + منصة انضباط وتميز"],["تفعيل الرسائل حول الغياب والتأخر بشكل مستمر","سجل المنشورات"],["اتخاذ الإجراءات النظامية وفق الأدلة حول الغياب والتأخير","سجل إجراءات الغياب"],["عمل إحصائيات شهرية حول الانضباط المدرسي","سجل الانضباط المدرسي"],["إشراك منسوبات المدرسة في تعزيز الانضباط المدرسي","سجل الانضباط المدرسي"]]},
+ {code:"1-2-1-4",p:"أنا متميزة سلوكياً",t:"تنفذ المدرسة برامج وأنشطة تربوية داعمة للسلوك الإيجابي لدى المتعلمين، ومنهم ذوو الإعاقة والموهوبون، وتتابعها",d:"الإدارة المدرسية",std:"قيادة العملية التعليمية",c:"#0F8B8D",
+  it:[["تفعيل برنامج السلوك الإيجابي","سجل برنامج تعزيز السلوك الإيجابي"],["منشورات لبرنامج السلوك الإيجابي","سجل المنشورات"],["توفير أنشطة وبرامج وقائية","سجل برامج التوجيه الطلابي"],["شراكة أولياء الأمور في تعزيز السلوك الإيجابي","سجل برنامج تعزيز السلوك الإيجابي"],["التواصل مع الأسر عبر وسائل التواصل ومنصة مدرستي","سجل المنشورات"],["رصد السلوك الإيجابي في منصة نجوم الخنساء ومشاركة المعلمات في رصد السلوكيات","منصة نجوم الخنساء"],["تجهيز ركن خاص بقيم برنامج تعزيز السلوك الإيجابي وأعمال الطالبات","ركن تعزيز قيم السلوك الإيجابي"],["تكريم المتميزين سلوكياً","سجل التكريم"]]},
+ {code:"1-3-1-2",p:"أسرتي مبادرة",t:"تعزز المدرسة مشاركة الأسرة في تعلم أبنائهم، والتحضير لمستقبلهم",d:"الإدارة المدرسية",std:"المجتمع المدرسي",c:"#B7410E",
+  it:[["توفير وسائل اتصال متنوعة للتواصل مع أولياء الأمور","وسائل اتصال: مجموعة النشاط، الشراكة، منصة مدرستي"],["عمل منشورات للبرامج والأنشطة ومشاركتها مع أولياء الأمور","سجل المنشورات"],["جدولة مجلس أولياء الأمور وتفعيلها","سجل توثيق علاقة الأسرة مع المدرسة"],["عمل استبانات لتفعيل دور الأسرة في المشاركة في تحديد احتياجات الأطفال","استبانة"],["مشاركة الأسرة مستويات المتعلمين بصفة دورية","تطبيق مستقبلهم - تقارير المتعلمين + منصات المعلمات التفاعلية"],["مشاركة الأسرة العلاجية للمساهمة في دعم تعلم أبنائهم","سجل الإحالات والحالات الإرشادية"],["مشاركة الأسرة في البرامج الإثرائية","سجل الشراكة المجتمعية"],["إنشاء موقع رحلتي المهنية","موقع تفاعلي"]]},
+ {code:"1-5-1-1",p:"حقوق المتعلمين",t:"تلتزم المدرسة بالمحافظة على حقوق المتعلمين، وحمايتهم",d:"الإدارة المدرسية",std:"حقوق الطفل وحمايته",c:"#C2185B",
+  it:[["تفعيل برنامج مشاعري مهمة (اليوم العالمي للصحة النفسية)","سجل برامج التوجيه الطلابي"],["عمل منشورات متنوعة حول حقوق الأطفال ومشاركتها مع أولياء الأمور والمتعلمين","سجل المنشورات"],["برنامج الاستخدام الآمن للإنترنت (وعيي الرقمي)","سجل برامج التوجيه الطلابي"],["عمل استبانات لتفعيل دور الأسرة في حماية المتعلمين وحفظ حقوقهم","استبانة - شراكة الأسر"],["مشاركة الأسرة مستويات المتعلمين بصفة دورية","سجل التحصيل الدراسي"],["مشاركة الأسرة والمتعلمين آلية وبيانات التواصل مع الجهات المقدمة لخدمات الحماية وكيفية الوصول لها (خط مساندة الطفل)","سجل المنشورات"],["تفعيل برنامج رفق","سجل برامج التوجيه الطلابي"],["تفعيل برنامج المصالح الفضلى للطفل","سجل برامج التوجيه الطلابي"]]},
+ {code:"1-5-1-2",p:"بأخلاقنا نرتقي",t:"توفر المدرسة مناخاً آمناً للتعلم والنمو نفسياً واجتماعياً",d:"الإدارة المدرسية",std:"حقوق الطفل وحمايته",c:"#4C5FD5",
+  it:[["نشر قواعد السلوك والمواظبة","دليل قواعد السلوك والمواظبة"],["حصر وتصنيف الحالات والتعامل معها وفق مجالها","سجل الإحالات والحالات الإرشادية"],["تفعيل مجلس الحوار الطلابي","سجل مجلس الحوار الطلابي"],["تقديم أنشطة وبرامج علاجية ووقائية للحد من التنمر (مناهضة العنف والتنمر)","سجل الأنشطة والبرامج"],["تفعيل برنامج مشاعري مهمة (اليوم العالمي للصحة النفسية)","برامج النشاط الطلابي"],["الاستمرار في نشر التوعية بجميع أشكالها (التوجيه الجمعي والفردي)","سجل المنشورات + سجل برامج التوجيه الطلابي"],["تفعيل برنامج المصالح الفضلى للطفل","برامج النشاط الطلابي"],["تنفيذ إذاعات صباحية في جميع البرامج الوقائية والعلاجية","سجل الإذاعة"]]},
+ {code:"2-1-1-9",p:"بيئة تعليمنا مميزة",t:"تعزز المدرسة دافعية المتعلمين للتعلم، والاستمتاع به",d:"التعليم والتعلم",std:"بناء خبرات التعلم",c:"#C98400",
+  it:[["تفعيل مجلس الحوار الطلابي","مجلس الحوار الطلابي"],["حل المشاكل والعقبات التي تواجه المتعلمين","سجل الشكاوى والمخالفات"],["عمل استبانة لقياس رضا المتعلمين","استبانة"],["عمل مسابقات وأنشطة متنوعة تلبي احتياجات المتعلمين","سجل المسابقات + سجل الأنشطة والبرامج"],["تشجيع المتعلمين وتحفيزهم للمشاركة في الأنشطة المدرسية","سجل التكريم"],["تكريم المتعلمين المشاركين في الأنشطة والمسابقات","سجل التكريم"],["توظيف التقنية في التعلم","الزيارات الصفية"],["دعم البيئة النفسية الآمنة","برامج النشاط الطلابي"]]},
+ {code:"3-2-1-1",p:"قيمنا الإسلامية وهويتنا الوطنية",t:"يظهر المتعلمون الاعتزاز بالقيم والهوية الوطنية",d:"نواتج التعلم",std:"التطوير الشخصي والصحي والاجتماعي",c:"#12805C",
+  it:[["عمل منشورات حول القيم الإسلامية","سجل السلوك الإيجابي + سجل المنشورات + سجل النشاط المدرسي"],["تفعيل مبادرة اعتزاز","سجل الأنشطة المدرسية"],["عمل منشورات حول منجزات الوطن وتاريخه","سجل المنشورات"],["تفعيل مسابقة حول منجزات الوطن وتاريخه","سجل المسابقات"],["تضمين القيم الإسلامية والهوية الوطنية بالأنشطة الصفية وغير الصفية","سجل الأنشطة المدرسية"],["تفعيل مسابقة ملوك المملكة العربية السعودية","سجل المسابقات"],["تنفيذ برنامج مدرستي مسؤوليتي (تعزيز قيمة الانتماء للوطن)","سجل المنشورات + سجل الأنشطة والبرامج"],["مشاركة أولياء الأمور في تعزيز القيم الإسلامية والهوية الوطنية","سجل الشراكة المجتمعية"]]},
+ {code:"3-2-1-2",p:"فخورة بذاتي",t:"يظهر المتعلمون اتجاهات إيجابية نحو ذواتهم والآخرين",d:"نواتج التعلم",std:"التطوير الشخصي والصحي والاجتماعي",c:"#D35400",
+  it:[["تنفيذ برنامج (فخورة بذاتي)","سجل برامج التوجيه الطلابي"],["توفير برامج وأنشطة تعنى ببناء الشخصية السوية المتكاملة (برنامج مشاعري مهمة)","سجل برامج التوجيه الطلابي"],["مساعدة المتعلمين على حل المشاكل التي تواجههم","المجلس الطلابي"],["الاستماع لآراء المتعلمين حول الحياة","المجلس الطلابي"],["توفير برامج وأنشطة لمهارة تقدير الذات واحترام الآخرين (مشاعري مهمة، رفق)","سجل برامج التوجيه الطلابي"],["التأمل الذاتي ولوحات تعزيز التعلم خلال الحصص الصفية","الزيارات الصفية"],["اكتشاف مواهب الطالبات وإبراز إنجازاتهن","سجل الموهبة"],["تكريم السلوك الإيجابي والمبادرات الطلابية","سجل التكريم"]]},
+ {code:"3-2-1-5",p:"جميعنا ملتزمون",t:"يلتزم المتعلمون بقواعد السلوك والانضباط المدرسي",d:"نواتج التعلم",std:"التطوير الشخصي والصحي والاجتماعي",c:"#8B5E34",
+  it:[["نشر قواعد السلوك والمواظبة للمتعلمين وأولياء الأمور","سجل لائحة السلوك والمواظبة + سجل المنشورات"],["تطبيق قواعد السلوك والمواظبة","سجل الغياب والحضور + إجراءات الغياب"],["إرسال المنشورات التي تحفز على الانضباط المدرسي","سجل المنشورات"],["تفعيل أنشطة وبرامج ومسابقات متنوعة لاكتساب الانضباط الذاتي","منصة نجوم الخنساء + سجل الأنشطة والبرامج"],["تكريم الملتزمين بقواعد السلوك والمواظبة","سجل التكريم"],["إشراك الأسر في دعم الانضباط المدرسي","منصة انضباط وتميز + سجل المنشورات"],["إشراك منسوبات المدرسة في تعزيز الانضباط من خلال مبادرة (قدوة الانضباط)","سجل الانضباط المدرسي"],["تنفيذ برنامج (مدرستي مسؤوليتي) للحفاظ على الممتلكات العامة","سجل برامج التوجيه الطلابي"]]}
+];
+const BUCKET="shawahid";
+const S={sb:null,admin:false,files:[],loaded:false,err:""};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const ar=n=>String(n).replace(/\d/g,d=>"٠١٢٣٤٥٦٧٨٩"[d]);
+function toast(t){const el=$("#toast");el.textContent=t;el.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>el.hidden=true,2600);}
+const pageUrl=()=>location.href.split("#")[0];
+const pub=p=>S.sb?S.sb.storage.from(BUCKET).getPublicUrl(p).data.publicUrl:"";
+const filesOf=(code,item)=>S.files.filter(f=>f.ind===code&&f.item===item);
+const isImg=f=>/^image\//.test(f.mime||"");
+const DOC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M6 2.5h8l4.5 4.5v14.5H6z"/><path d="M14 2.5V7h4.5"/></svg>';
+const kindColor=f=>/pdf/.test(f.mime||"")?"#C62828":/video/.test(f.mime||"")?"#6A1B9A":/sheet|excel/.test(f.mime||"")?"#2E7D32":/word|document/.test(f.mime||"")?"#1565C0":"#455A64";
+
+function home(){
+ return `${adminBar()}<div class="grid">${IND.map(i=>{const n=S.files.filter(f=>f.ind===i.code).length;
+  return `<a class="ic" href="#${i.code}" style="--c:${i.c}"><span class="code">${i.code}</span><h3>${esc(i.t)}</h3><span class="p">برنامج «${esc(i.p)}» · ${esc(i.std)}</span>${S.loaded?`<span class="n">${n?ar(n)+" ملف وصورة":"الشواهد قيد الرفع"}</span>`:""}</a>`;}).join("")}</div>`;
+}
+function fileTile(f,ix){
+ const x=S.admin?`<button class="x" data-del="${esc(f.id)}" aria-label="حذف">×</button>`:"";
+ if(isImg(f))return `<a class="f" href="${esc(pub(f.path))}" data-img="${ix}">${x}<img src="${esc(pub(f.path))}" alt="${esc(f.title||"صورة")}" loading="lazy"></a>`;
+ return `<a class="f doc" href="${esc(pub(f.path))}" target="_blank" rel="noopener" style="color:${kindColor(f)}">${x}${DOC}<span style="color:var(--ink)">${esc(f.title||"ملف")}</span></a>`;
+}
+function indPage(i){
+ return `${adminBar()}<a class="btn g sm back" href="#">→ كل المؤشرات</a>
+ <table class="meta" style="--c:${i.c}"><tr><th>المجال</th><td>${esc(i.d)}</td></tr><tr><th>المعيار</th><td>${esc(i.std)}</td></tr><tr><th>رمز المؤشر</th><td><bdi dir="ltr">${i.code}</bdi></td></tr><tr><th>البرنامج</th><td>${esc(i.p)}</td></tr><tr><th>نص المؤشر</th><td class="t">${esc(i.t)}</td></tr></table>
+ ${i.it.map((x,j)=>{const fs=filesOf(i.code,j+1);
+  return `<section class="ev ${fs.length?"":"empty"}" style="--c:${i.c}"><div class="evh"><span class="num">${ar(j+1)}</span><b>${esc(x[0])}<span class="need">${esc(x[1])}</span></b></div>
+  ${fs.length||S.admin?`<div class="files">${fs.map(f=>fileTile(f,S.files.indexOf(f))).join("")}${S.admin?`<label class="add">إضافة صور أو ملفات<input type="file" multiple accept="image/*,application/pdf,video/mp4,.doc,.docx,.xls,.xlsx,.ppt,.pptx" data-up="${i.code}|${j+1}"></label>`:""}</div>`:(S.loaded?`<p class="soon">الشاهد قيد الرفع</p>`:"")}</section>`;}).join("")}`;
+}
+function qrPage(){
+ const mk=u=>{try{const q=qrcode(0,"M");q.addData(u);q.make();return q.createDataURL(5,2);}catch(e){return "";}};
+ return `${adminBar()}<div class="noprint" style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn g sm" href="#">→ كل المؤشرات</a><button class="btn sm" id="print">طباعة الباركودات</button></div>
+ <h2 style="color:var(--teal)">باركودات المؤشرات</h2><p class="soon noprint">كل باركود يفتح هذه الصفحة على شواهد مؤشره مباشرة.</p>
+ <div class="qrs">${IND.map(i=>`<div class="qc" style="--c:${i.c}"><img src="${mk(pageUrl()+"#"+i.code)}" alt="باركود ${i.code}"><span class="code" style="text-align:center">${i.code}</span><b>${esc(i.t)}</b><span class="soon">برنامج «${esc(i.p)}»</span></div>`).join("")}</div>`;
+}
+function adminBar(){return S.admin?`<div class="adminbar noprint"><span>وضع الموجهة: تقدرين ترفعين وتحذفين. الزائرات يشاهدن فقط.</span><span class="sp"></span><a class="btn g sm" href="#qr">باركودات المؤشرات</a><button class="btn g sm" data-act="logout">خروج</button></div>`:"";}
+function render(){
+ const h=decodeURIComponent(location.hash.slice(1));const i=IND.find(x=>x.code===h);
+ let html;
+ if(h==="qr"&&S.admin)html=qrPage();else if(i)html=indPage(i);else html=home();
+ if(S.err)html=`<p class="msg">${esc(S.err)}</p>`+html;
+ $("#app").innerHTML=html;
+ $("#admin-btn").hidden=S.admin;
+ const pr=$("#print");if(pr)pr.onclick=()=>window.print();
+}
+window.addEventListener("hashchange",()=>{render();window.scrollTo(0,0);});
+
+/* images: lightbox with next/prev inside the same evidence */
+let lbList=[],lbAt=0;
+function showLB(){const f=lbList[lbAt];let el=$("#lb");if(!el){el=document.createElement("div");el.id="lb";el.className="lb";document.body.append(el);}
+ el.innerHTML=`<img src="${esc(pub(f.path))}" alt="${esc(f.title||"")}"><button data-lb="close" aria-label="إغلاق">×</button>${lbList.length>1?`<button class="nav pv" data-lb="prev" aria-label="السابقة">›</button><button class="nav nx" data-lb="next" aria-label="التالية">‹</button>`:""}`;}
+document.addEventListener("keydown",e=>{const el=$("#lb");if(!el)return;if(e.key==="Escape")el.remove();if(e.key==="ArrowLeft"){lbAt=(lbAt+1)%lbList.length;showLB();}if(e.key==="ArrowRight"){lbAt=(lbAt-1+lbList.length)%lbList.length;showLB();}});
+
+document.addEventListener("click",async e=>{
+ const lb=e.target.closest("[data-lb]");
+ if(lb){const a=lb.dataset.lb;if(a==="close")$("#lb").remove();else{lbAt=(lbAt+(a==="next"?1:-1)+lbList.length)%lbList.length;showLB();}return;}
+ if(e.target.id==="lb"){e.target.remove();return;}
+ const del=e.target.closest("[data-del]");
+ if(del){e.preventDefault();if(!del.dataset.sure){del.dataset.sure="1";del.textContent="؟";toast("اضغطي مرة ثانية للتأكيد");setTimeout(()=>{del.dataset.sure="";del.textContent="×";},3000);return;}
+  const f=S.files.find(x=>x.id===del.dataset.del);if(!f)return;
+  try{const r=await S.sb.from("shawahid_files").delete().eq("id",f.id);if(r.error)throw r.error;await S.sb.storage.from(BUCKET).remove([f.path]);S.files=S.files.filter(x=>x!==f);render();toast("حُذف الملف");}catch(er){toast("تعذّر الحذف");}return;}
+ const im=e.target.closest("[data-img]");
+ if(im){e.preventDefault();const f=S.files[+im.dataset.img];lbList=S.files.filter(x=>x.ind===f.ind&&x.item===f.item&&isImg(x));lbAt=lbList.indexOf(f);showLB();return;}
+ const act=e.target.closest("[data-act]");
+ if(act&&act.dataset.act==="logout"){try{await S.sb.auth.signOut();}catch(er){}S.admin=false;render();return;}
+});
+
+/* upload (counselor only) — photos are resized to keep the page light */
+function shrink(file){return new Promise(res=>{if(!/^image\/(jpeg|png|webp)/.test(file.type))return res(file);const img=new Image();img.onload=()=>{const m=1800,s=Math.min(1,m/Math.max(img.width,img.height));const cv=document.createElement("canvas");cv.width=Math.round(img.width*s);cv.height=Math.round(img.height*s);cv.getContext("2d").drawImage(img,0,0,cv.width,cv.height);cv.toBlob(b=>res(b||file),"image/jpeg",.84);URL.revokeObjectURL(img.src);};img.onerror=()=>res(file);img.src=URL.createObjectURL(file);});}
+document.addEventListener("change",async e=>{
+ const inp=e.target.closest("[data-up]");if(!inp||!S.admin)return;
+ const [code,item]=inp.dataset.up.split("|");const list=[...inp.files];if(!list.length)return;
+ let ok=0;toast("جارٍ رفع "+ar(list.length)+" ملف…");
+ for(const file of list){
+  try{const blob=await shrink(file);const isJ=blob!==file;const ext=isJ?"jpg":((file.name.split(".").pop()||"bin").toLowerCase().replace(/[^a-z0-9]/g,"")||"bin");
+   const path=`${code}/${item}/${Date.now()}-${Math.random().toString(36).slice(2,8)}.${ext}`;
+   const type=isJ?"image/jpeg":(file.type||"application/octet-stream");
+   const up=await S.sb.storage.from(BUCKET).upload(path,blob,{contentType:type,upsert:false});if(up.error)throw up.error;
+   const row={ind:code,item:+item,title:file.name.replace(/\.[^.]+$/,""),path,mime:type,size:blob.size};
+   const ins=await S.sb.from("shawahid_files").insert(row).select().single();if(ins.error)throw ins.error;
+   S.files.push(ins.data);ok++;
+  }catch(er){toast("تعذّر رفع «"+file.name+"»"+(/size|large/i.test(er&&er.message||"")?": الحجم أكبر من ٥٠ ميجا":""));}
+ }
+ render();if(ok)toast("رُفع "+ar(ok)+" ملف");
+});
+
+/* counselor login (same account as منصة التوجيه الطلابي) */
+$("#admin-btn").onclick=()=>{
+ const m=document.createElement("div");m.className="modal";
+ m.innerHTML=`<form id="lf"><h3 style="color:var(--teal)">دخول الموجهة</h3><p class="soon">بحساب منصة التوجيه الطلابي نفسه.</p>
+ <label>البريد الإلكتروني<input type="email" id="em" autocomplete="username" required></label><label>كلمة المرور<input type="password" id="pw" autocomplete="current-password" required></label>
+ <p class="msg" id="lerr" hidden></p><div style="display:flex;gap:8px"><button class="btn" type="submit">دخول</button><button class="btn g" type="button" id="lc">إلغاء</button></div></form>`;
+ document.body.append(m);$("#em").focus();
+ $("#lc").onclick=()=>m.remove();
+ $("#lf").onsubmit=async ev=>{ev.preventDefault();const er=$("#lerr");er.hidden=true;
+  try{const r=await S.sb.auth.signInWithPassword({email:$("#em").value.trim(),password:$("#pw").value});if(r.error)throw r.error;
+   if(!(await checkAdmin())){await S.sb.auth.signOut();throw new Error("هذا الحساب ليس حساب الموجهة.");}
+   m.remove();render();toast("أهلاً أ. أمل، تقدرين ترفعين الشواهد الآن");}
+  catch(x){er.textContent=/Invalid login/.test(x.message||"")?"البريد أو كلمة المرور غير صحيحة.":(/^[\u0600-\u06FF]/.test(x.message||"")?x.message:"تعذّر الدخول، تأكدي من الإنترنت.");er.hidden=false;}};
+};
+async function checkAdmin(){try{const s=(await S.sb.auth.getSession()).data.session;if(!s)return false;const r=await S.sb.from("masar_admins").select("user_id").limit(1);S.admin=!r.error&&r.data.length>0;return S.admin;}catch(e){return false;}}
+
+(async function boot(){
+ render();
+ try{S.sb=window.Masar?await Masar.client():null;}catch(e){S.sb=null;}
+ if(!S.sb){S.err="تعذّر الاتصال بقاعدة البيانات. أعيدي تحميل الصفحة.";render();return;}
+ await checkAdmin();
+ const r=await S.sb.from("shawahid_files").select("*").order("created_at");
+ if(r.error)S.err="تعذّر تحميل الشواهد. أعيدي تحميل الصفحة.";else S.files=r.data||[];
+ S.loaded=true;render();
+})();
+}
+</script>
+</body>
+</html>

@@ -5224,9 +5224,12 @@ function anonHTML(html, keep) {
   const forms = new Map(); raw.forEach(n => { if (staff.has(n)) return; const t = n.split(' '); for (let k = t.length; k >= 2; k--) { const f = t.slice(0, k).join(' '); if (!staff.has(f) && !forms.has(f)) forms.set(f, ini(n)); } });
   const list0 = [...forms.keys()].sort((a, b) => b.length - a.length);
   html = html.replace(/<img\b[^>]*\bdata-img="([^"]*)"[^>]*>/g, (m, id) => keep && keep.has(id) ? m : '');
-  html = html.replace(/>([^<]+)</g, (m, t) => { let x = t; for (const f of list0) if (x.includes(f)) x = x.split(f).join(forms.get(f));
+  const fix = (h, mask) => h.replace(/>([^<]+)</g, (m, t) => { let x = t; if (mask) for (const f of list0) if (x.includes(f)) x = x.split(f).join(forms.get(f));
     x = x.replace(/(?:\+?966|0)5[0-9]{8}|(?:\+?٩٦٦|٠)٥[٠-٩]{8}/g, '—').replace(/\b[12][0-9]{9}\b|[١٢][٠-٩]{9}/g, '—'); return '>' + x + '<'; });
-  return html;
+  /* الجداول (القوائم) بالأسماء الكاملة، وصفحات الطالبة الواحدة والصفحات السرية بالحروف الأولى */
+  const PRIV = /^(تقرير متابعة غياب طالبة|خطة علاجية|دراسة حالة|سجل الحالات السلوكية|حالات الملاحظات السلوكية|سجل جلسات التوجيه الفردي|نموذج توثيق حالة|تقرير لقاء توجيه فردي)/;
+  let cur = false;
+  return html.split(/(?=<div class="a4)/).map(ch => { const t = (ch.match(/<div class="rtitle"><h2>([^<]*)</) || [])[1]; if (t != null) cur = PRIV.test(t.trim()); else if (!/^<div class="a4/.test(ch)) cur = false; return fix(ch, cur || /class="pband"/.test(ch) && /متابعة غياب|خطة علاجية|دراسة حالة/.test(ch)); }).join('');
 }
 let pubT = null, pubBusy = false; const pubSig = {};
 function schedPublish() { if (DB.demo || S.viewer) return; clearTimeout(pubT); pubT = setTimeout(publishViews, 45000); }

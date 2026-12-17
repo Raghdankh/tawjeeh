@@ -4139,8 +4139,7 @@ function fxParts(sec) {
     P.push({ t: 'قرار تشكيل لجنة الانضباط المدرسي', h: () => discComPages().p1 }); P.push({ t: 'أهداف اللجنة ومهامها', h: () => discComPages().p2 });
     P.push({ t: 'اجتماعات اللجنة والمواضيع المقترحة', h: () => discComPages().p3 }); P.push({ t: 'الخطة الإجرائية لمتابعة الانضباط المدرسي', h: () => discComPages().p4 });
     const HPs = hpPlans(); if (HPs.length) { P.push({ t: 'خطط الأسابيع والمناسبات', div: 1 }); HPs.forEach(p => P.push({ t: p.title, sub: 1, h: () => hpPages(p) })); }
-    P.push({ t: 'الإحصائيات والغياب', div: 1 });
-    P.push({ t: 'إحصائية الانضباط المدرسي', h: () => discStats() });
+    P.push({ t: 'الغياب', div: 1 });
     binderParts('absence').forEach(x => P.push(x));
     const beh = list('daily').filter(r => /سلوك/.test(r.type)).sort((a, b) => String(a.date).localeCompare(String(b.date)));
     P.push({ t: 'الحالات السلوكية', div: 1 }); P.push({ t: 'سجل الحالات السلوكية الطارئة', h: () => beh.length ? dayLogReport(beh, 'سجل الحالات السلوكية الطارئة') : emptyPage('سجل الحالات السلوكية الطارئة') });

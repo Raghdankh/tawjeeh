@@ -5216,7 +5216,10 @@ function confNames() { const raw = new Set(); const addN = n => { n = String(n |
   return raw; }
 function anonHTML(html, keep) {
   const staff = new Set(SIGS.map(x => x[1].replace(/^أ\.\s*/, '')));
-  const raw = confNames();
+  const raw = confNames(); const addR = n => { n = String(n || '').replace(/^مثال:\s*/, '').replace(/\s+/g, ' ').trim(); if (n.split(' ').length >= 2) raw.add(n); };
+  students().forEach(x => addR(x.name)); list('absence').forEach(x => addR(x.studentName)); amMonths().forEach(m => (m.list || []).forEach(x => addR(x.name)));
+  list('honor').forEach(x => addR(x.name || x.studentName)); list('daily').forEach(x => addR(x.studentName));
+  Object.values(DB.docs).forEach(d => { const v = d && d.data; if (v && Array.isArray(v.members)) v.members.forEach(m => addR(typeof m === 'string' ? m : m && m.name)); });
   const ini = n => n.split(' ').filter(w => !['بن', 'بنت', 'ال'].includes(w)).slice(0, 2).map(w => w.charAt(0) + '.').join(' ');
   const forms = new Map(); raw.forEach(n => { if (staff.has(n)) return; const t = n.split(' '); for (let k = t.length; k >= 2; k--) { const f = t.slice(0, k).join(' '); if (!staff.has(f) && !forms.has(f)) forms.set(f, ini(n)); } });
   const list0 = [...forms.keys()].sort((a, b) => b.length - a.length);

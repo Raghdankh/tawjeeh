@@ -1113,7 +1113,8 @@ async function fitPages(root, onProg) {
     inner.style.setProperty('--sk', k); inner.style.width = (W / k) + 'px'; inner.style.height = (avail / k) + 'px'; if (k < 1) inner.style.transform = `scale(${k})`; p.classList.add('fitted');
   }
 }
-function repZoom(bg) { const w = bg.querySelector('.rep-pages'); if (w) w.style.zoom = Math.min(1, (bg.clientWidth - 16) / (210 * MMPX)); }
+function repZoom(bg) { const w = bg.querySelector('.rep-pages'); if (!w) return; const fit = Math.min(1, ((bg.clientWidth || innerWidth) - 16) / (210 * MMPX)); w.style.zoom = bg.dataset.big === '1' ? 1 : fit;
+  const zb = bg.querySelector('[data-rp="zoom"]'); if (zb) { zb.hidden = fit > 0.97; zb.textContent = bg.dataset.big === '1' ? 'ملاءمة الشاشة' : 'تكبير'; } }
 /* التوقيعان والختم: صور محفوظة في قاعدة البيانات (خاصة بحسابك، ما تنرفع على GitHub) وتطلع في كل التقارير */
 const SIGN = () => (DB.docs['myfile-sign'] && DB.docs['myfile-sign'].data) || {};
 const repSigs = () => { const g = SIGN(); const im = (id, cls) => id ? `<img class="${cls}" data-img="${esc(id)}" alt="">` : '';
@@ -1173,8 +1174,8 @@ async function placeStamps(root) {
 function blankSigs() { const bg = document.getElementById('repbg'); if (!bg) return; bg.querySelectorAll('.sigimg,.stampimg,.tsig').forEach(i => { i.style.visibility = 'hidden'; }); }
 async function openReport(pagesHTML, fileName, color) {
   const bg = document.createElement('div'); bg.className = 'rep-bg'; bg.id = 'repbg'; bg.style.setProperty('--rc', color || (typeof SEC_COL !== 'undefined' && SEC_COL[S.route]) || '#1F5E58');
-  bg.innerHTML = `<div class="rep-bar"><button class="btn" data-rp="print">طباعة</button><button class="btn" data-rp="pdf">تنزيل PDF</button><button class="btn" data-rp="close">إغلاق</button></div><div class="rep-pages">${pagesHTML}</div>`;
-  document.body.append(bg);
+  bg.innerHTML = `<div class="rep-bar"><button class="btn" data-rp="print">طباعة</button><button class="btn" data-rp="pdf">تنزيل PDF</button><button class="btn" data-rp="zoom" hidden>تكبير</button><button class="btn" data-rp="close">إغلاق</button></div><div class="rep-pages">${pagesHTML}</div>`;
+  document.body.append(bg); repZoom(bg);
   const pgs = [...bg.querySelectorAll('.a4')]; const many = pgs.length > 1;
   pgs.forEach((p, i) => { if (p.classList.contains('cover')) return; const f = document.createElement('div'); f.className = 'pfoot'; f.innerHTML = `<span>${esc(S.school)} · التوجيه الطلابي</span>${many ? `<span>صفحة ${ar(i + 1)} من ${ar(pgs.length)}</span>` : ''}`; p.append(f); });
   const IM = [...bg.querySelectorAll('img[data-img]')]; const cache = {}; await Promise.all(IM.map(async img => { const k = img.dataset.img; img.src = await (cache[k] || (cache[k] = getImage(k))); }));
@@ -1184,6 +1185,7 @@ async function openReport(pagesHTML, fileName, color) {
   bg.addEventListener('click', async e => {
     const b = e.target.closest('[data-rp]'); if (!b) return;
     if (b.dataset.rp === 'close') bg.remove();
+    else if (b.dataset.rp === 'zoom') { bg.dataset.big = bg.dataset.big === '1' ? '' : '1'; repZoom(bg); }
     else if (b.dataset.rp === 'print' && !('ontouchend' in document)) window.print();
     /* في الآيباد: الطباعة من سفاري تقص الصفحات وتطلع صفحات فاضية، فنجهز PDF بمقاس A4 ويطلع للطباعة من قائمة المشاركة */
     else if (b.dataset.rp === 'print') { b.disabled = true; b.textContent = 'جارٍ التجهيز…'; const w = bg.querySelector('.rep-pages'); w.style.zoom = 1; try { await pagesToPdf([...bg.querySelectorAll('.a4')], fileName); toast('اختاري «طباعة» من القائمة'); } catch (er) { toast(errT(er)); } repZoom(bg); b.disabled = false; b.textContent = 'طباعة'; }

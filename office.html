@@ -431,11 +431,11 @@ select.sel{border:1.5px solid var(--line);background:var(--surface);border-radiu
 /* report A4 */
 .rep-bg{position:fixed;inset:0;background:#3b4442;z-index:50;overflow:auto;padding:16px 8px 40px}
 .rep-bar{position:sticky;top:0;z-index:2;display:flex;gap:8px;justify-content:center;flex-wrap:wrap;padding:8px;margin-bottom:12px}
-.a4{width:210mm;min-height:297mm;margin:0 auto 14px;background:#fff;color:#121c1a;padding:15mm 15mm 16mm;font-family:"IBM Plex Sans Arabic",sans-serif;font-size:15.5px;line-height:1.8;font-weight:500;word-spacing:1px;display:flex;flex-direction:column;gap:12px;box-shadow:0 4px 18px rgba(0,0,0,.3)}
+.a4{width:210mm;min-height:297mm;margin:0 auto 14px;background:#fff;color:#121c1a;padding:15mm 15mm 16mm;font-family:"IBM Plex Sans Arabic",sans-serif;font-size:15px;line-height:1.8;font-weight:500;word-spacing:1px;display:flex;flex-direction:column;gap:12px;box-shadow:0 4px 18px rgba(0,0,0,.3)}
 .a4{position:relative}
 .rep-pages{width:max-content;margin:0 auto}
 .a4.fitted{height:297mm;overflow:hidden}
-.fitin{display:flex;flex-direction:column;gap:12px;flex:none;transform-origin:top right}.a4.one .fitin{gap:8px}
+.fitin{display:flex;flex-direction:column;gap:12px;flex:none;transform-origin:top right}.a4.one .fitin{gap:8px}.a4.cm-a4,.a4.cm-a4 .fitin{gap:7px}.a4.cm-a4 .tsig{height:28px!important}.a4.cm-a4 td{padding-top:3px;padding-bottom:3px}
 .a4 .thumbs{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}.a4 .thumbs figure{margin:0;border:1px solid #c9d3d0;border-radius:6px;overflow:hidden;aspect-ratio:4/3}.a4 .thumbs img{width:100%;height:100%;object-fit:cover;display:block}
 .a4 .evid h4{font-family:"Readex Pro",sans-serif;font-weight:600;color:#1F5E58;font-size:14.5px;margin-bottom:6px;display:flex;align-items:center;gap:8px}.a4 .evid h4::before{content:"";width:4px;height:16px;border-radius:3px;background:#1F5E58}
 .a4 .eg{display:grid;gap:8px;grid-template-columns:repeat(3,1fr)}.a4 .eg.e1{grid-template-columns:1fr}.a4 .eg.e2,.a4 .eg.e4{grid-template-columns:1fr 1fr}
@@ -1110,7 +1110,9 @@ async function fitPages(root, onProg) {
     if (!fits(k) && eg) { [...eg.children].slice(3).forEach(f => f.remove()); eg.className = 'eg e3 tight'; eg.style.setProperty('--n', 3); k = search(.78, 1); }
     if (!fits(k)) k = search(.6, 1);
     if (!fits(k)) { inner.style.width = ''; inner.style.setProperty('--sk', 1); continue; }
-    inner.style.setProperty('--sk', k); inner.style.width = (W / k) + 'px'; inner.style.height = (avail / k) + 'px'; if (k < 1) inner.style.transform = `scale(${k})`; p.classList.add('fitted');
+    /* إذا فيه فراغ تحت: نكبّر الخط شوي (لحد ١٠٪) عشان تتعبأ الصفحة */
+    if (k === 1 && !p.matches('.nogrow')) k = search(1, 1.1);
+    inner.style.setProperty('--sk', k); inner.style.width = (W / k) + 'px'; inner.style.height = (avail / k) + 'px'; if (k !== 1) inner.style.transform = `scale(${k})`; p.classList.add('fitted');
   }
 }
 function repZoom(bg) { const w = bg.querySelector('.rep-pages'); if (!w) return; const fit = Math.min(1, ((bg.clientWidth || innerWidth) - 16) / (210 * MMPX)); w.style.zoom = bg.dataset.big === '1' ? 1 : fit;
@@ -2349,14 +2351,14 @@ function csReport(a, id) {
   if (a.plan) R.push(['', 'إعداد خطة علاجية للطالبة']);
   R.sort((p, q) => String(p[0] || '9').localeCompare(String(q[0] || '9')));
   const row = (h, v) => `<tr><th>${h}</th><td>${esc(v || '—')}</td></tr>`;
-  return `<div class="a4 prep-a4">${repHead('دراسة حالة طالبة متكررة الغياب')}<p style="text-align:center;margin:-4px 0 6px;font-weight:700;color:#B4472B">سري</p>
-    <div class="pband" style="border-color:#C9532A;background:#FCE9E1"><small style="color:#C9532A">${esc((a.grade || '') + ' ' + (a.section || ''))}</small><b>${esc(a.studentName)}</b></div>
-    <table class="pinfo-t"><tbody><tr><th>الغياب بدون عذر</th><td>${dd(n)}</td><th>الغياب بعذر</th><td>${dd(x)}</td></tr>
-      <tr><th>تاريخ التحويل</th><td>${esc(hij(refFor(a, 'u-3') || a.ref || '') || '—')}</td><th>تاريخ دراسة الحالة</th><td>${esc(hij(csDate(a)))}</td></tr></tbody></table>
-    <div class="boxes"><div class="box full"><h4>البيانات الأسرية والصحية والدراسية</h4><table class="pinfo-t"><tbody>${row('تعيش مع', c.live)}${row('الحالة الصحية', c.health)}${row('المستوى الدراسي', c.level)}</tbody></table></div>
-    <div class="box full"><h4>المشكلة</h4><p>تكرار غياب الطالبة، إذ بلغ غيابها ${dd(n)} بدون عذر و${dd(x)} بعذر.</p></div>
-    <div class="box full"><h4>أسباب الغياب</h4>${pList((c.reasons || []).join('\n'))}</div>
-    <div class="box full"><h4>التشخيص</h4><p>${esc(csDiag(c))}</p></div>
+  return `<div class="a4 prep-a4">${repHead('دراسة حالة طالبة متكررة الغياب')}<p style="text-align:center;margin:-8px 0 0;font-weight:700;color:#B4472B">سري</p>
+    <table class="pinfo-t"><tbody><tr><th>اسم الطالبة</th><td><b>${esc(a.studentName)}</b></td><th>الصف</th><td>${esc((a.grade || '') + ' ' + (a.section || ''))}</td></tr>
+      <tr><th>الغياب بدون عذر</th><td>${dd(n)}</td><th>الغياب بعذر</th><td>${dd(x)}</td></tr>
+      <tr><th>تاريخ التحويل</th><td>${esc(hij(refFor(a, 'u-3') || a.ref || '') || '—')}</td><th>تاريخ دراسة الحالة</th><td>${esc(hij(csDate(a)))}</td></tr>
+      <tr><th>تعيش مع</th><td>${esc(c.live || '—')}</td><th>الحالة الصحية</th><td>${esc(c.health || '—')}</td></tr>
+      <tr><th>المستوى الدراسي</th><td>${esc(c.level || '—')}</td><th>المشكلة</th><td>تكرار الغياب</td></tr></tbody></table>
+    <div class="boxes"><div class="box"><h4>المشكلة وأسبابها</h4><p>تكرار غياب الطالبة، إذ بلغ غيابها ${dd(n)} بدون عذر و${dd(x)} بعذر، وأسبابه:</p>${pList((c.reasons || []).join('\n'))}</div>
+    <div class="box"><h4>التشخيص</h4><p>${esc(csDiag(c))}</p></div>
     <div class="box full"><h4>الإجراءات المتخذة</h4><table><thead><tr><th style="width:92px">التاريخ</th><th>الإجراء</th></tr></thead><tbody>${R.map(r => `<tr><td>${esc(r[0] ? hij(r[0]) : '—')}</td><td>${esc(r[1])}</td></tr>`).join('') || '<tr><td colspan="2">—</td></tr>'}</tbody></table></div>
     <div class="box full"><h4>التوصيات</h4>${pList((c.rec || []).join('\n'))}</div></div>${repSigs()}</div>`;
 }
@@ -3768,24 +3770,24 @@ function cmPage(a, id) {
   id = id || S.param; const md = cmDate(a); const c = gcom(); const J = cmReasons(a, md); const jw = J.join('، وإلى ') || 'أسباب لم تقدم عنها الأسرة عذراً مقبولاً';
   const d3 = ((a.done || {})['u-3-0']) || refFor(a, 'u-3'); const s3 = (a.log || []).filter(l => l.type === 'session' && l.ms === 'u-3' && (!md || l.date <= md)).map(l => l.date)[0];
   const hd = v => `<span dir="rtl" style="white-space:nowrap;unicode-bidi:isolate">${String(v || '').split('-').reverse().map(x => ar(+x)).join('\u200F/\u200F')}هـ</span>`;
-  const prev = [(d3 && (!md || d3 <= md) ? `تحويل الطالبة للموجهة الطلابية بتاريخ ${hd(d3)}` : 'تحويل الطالبة للموجهة الطلابية') + ' بعد بلوغ غيابها بدون عذر ثلاثة أيام، لدراسة حالتها وتقديم الخدمات التربوية المناسبة لها.'];
-  if (s3) prev.push(`عقد جلسة توجيه فردي مع الطالبة بتاريخ ${hd(s3)} لمناقشة أسباب الغياب وتوضيح أهمية المواظبة وقواعد السلوك والمواظبة.`);
-  prev.push('قيام إدارة المدرسة باستدعاء وليّة الأمر وإبلاغها بالإجراءات المترتبة على غياب ابنتها، وأخذ التعهد الخطي بالالتزام بالخطة.', 'إعداد خطة علاجية للطالبة، ومتابعة خطة التعلم في أيام الغياب مع المعلمات.');
-  const R = ['استدعاء وليّة أمر الطالبة من قبل إدارة المدرسة لمناقشة أسباب الغياب، وتنبيهها بالإجراءات المترتبة على استمرار غياب ابنتها وفق قواعد السلوك والمواظبة.'];
-  if (/المستوصف/.test(jw)) R.push('التنسيق مع إدارة المدرسة لتوعية الأسرة بإحضار التقرير الطبي (صحتي) عن كل يوم غياب مرضي، وعدم قبول الغياب المرضي دون تقرير.');
-  if (/السفر مع الأسرة/.test(jw)) R.push('التنسيق مع إدارة المدرسة لتوعية الأسرة بتجنب السفر في أيام الدراسة، وتنظيم مواعيد السفر في الإجازات الرسمية.');
-  if (/مواصلات|يوصلها/.test(jw)) R.push('التنسيق مع إدارة المدرسة والأسرة لتأمين وسيلة مواصلات منتظمة للطالبة، والاستفادة من النقل المدرسي إن توفر.');
-  if (/والدتها|والدها|جدها|عائلية|مرافقة/.test(jw)) R.push('مراعاة ظروف الأسرة مع التأكيد على عدم ربط حضور الطالبة بالظروف العائلية، وتقديم الدعم المناسب لها.');
-  R.push('تحديث الخطة العلاجية للطالبة، واستمرار تقديم الخدمات التربوية لها ومتابعة حضورها أسبوعياً من قبل الموجهة الطلابية.', 'تعويض ما فاتها من دروس بالتنسيق مع المعلمات، وتعزيز الطالبة وتحفيزها عند انتظامها.');
-  return `<div class="a4">${repHead('محضر اجتماع لجنة التوجيه الطلابي لدراسة حالة طالبة')}<p style="text-align:center;margin:-4px 0 6px;color:#5a6b65">دراسة حالة غياب طالبة بدون عذر (المادة ٣٤ من قواعد السلوك والمواظبة)</p>
-    <div class="pband" style="border-color:${GC_C};background:#EEF4F1"><small style="color:${GC_C}">${esc((a.grade || '') + ' ' + (a.section || ''))}</small><b>${esc(a.studentName)}</b></div>
-    <table class="pinfo-t"><tbody><tr><th>الغياب بدون عذر</th><td>٥ أيام</td><th>تاريخ الاجتماع</th><td>${md ? hd(md) : '—'}</td></tr></tbody></table>
-    <p style="line-height:1.9;text-align:justify;margin:8px 0">اجتمعت لجنة التوجيه الطلابي بالمدرسة${md ? ' بتاريخ ' + hd(md) : ''} برئاسة مديرة المدرسة أ. ${esc((c.members[0] || [])[0] || '')}، وحضور الأعضاء الموقعين أدناه، وذلك لدراسة حالة الطالبة <b>${esc(a.studentName)}</b> بعد بلوغ غيابها بدون عذر خمسة أيام، ومراجعة الخطة التربوية والعلاجية المقدمة لها وتحديثها وفق قواعد السلوك والمواظبة.</p>
-    <div class="boxes"><div class="box full"><h4>أولاً: عرض الحالة</h4><p>عرضت الموجهة الطلابية حالة الطالبة، إذ بلغ غيابها بدون عذر خمسة أيام، وتعود أسباب غيابها إلى ${esc(jw)}، دون تقديم عذر مقبول عن هذه الأيام.</p></div>
-    <div class="box full"><h4>ثانياً: الإجراءات المتخذة سابقاً</h4><ol>${prev.map(x => `<li>${x}</li>`).join('')}</ol></div>
-    <div class="box full"><h4>ثالثاً: المناقشة</h4><p>ناقشت اللجنة أسباب غياب الطالبة وأثرها على تحصيلها الدراسي، كما راجعت اللجنة الخطة العلاجية المقدمة للطالبة ومدى التزام الأسرة بها.</p></div>
-    <div class="box full"><h4>رابعاً: التوصيات</h4>${dcOl(R)}</div></div>
-    <table><thead><tr><th>الاسم</th><th style="width:110px">عملها في اللجنة</th><th style="width:140px">الوظيفة</th><th style="width:110px">التوقيع</th></tr></thead><tbody>${c.members.map(r => `<tr><td>${esc(r[0])}</td><td>${esc(r[2])}</td><td>${esc(r[1])}</td>${gcSigTd(r)}</tr>`).join('')}</tbody></table>${repSigs()}</div>`;
+  const prev = [(d3 && (!md || d3 <= md) ? `تحويل الطالبة للموجهة الطلابية بتاريخ ${hd(d3)}` : 'تحويل الطالبة للموجهة الطلابية') + ' بعد بلوغ غيابها بدون عذر ثلاثة أيام.'];
+  if (s3) prev.push(`عقد جلسة توجيه فردي مع الطالبة بتاريخ ${hd(s3)} لمناقشة أسباب الغياب وأهمية المواظبة.`);
+  prev.push('استدعاء إدارة المدرسة لوليّة الأمر وإبلاغها بالإجراءات، وأخذ التعهد الخطي.', 'إعداد خطة علاجية للطالبة، ومتابعة خطة التعلم في أيام الغياب.');
+  const R = ['استدعاء وليّة الأمر من قبل إدارة المدرسة لمناقشة أسباب الغياب، وتنبيهها بالإجراءات المترتبة على استمراره.'];
+  if (/المستوصف/.test(jw)) R.push('التنسيق مع إدارة المدرسة لتوعية الأسرة بإحضار التقرير الطبي (صحتي) عن كل يوم غياب مرضي.');
+  if (/السفر مع الأسرة/.test(jw)) R.push('التنسيق مع إدارة المدرسة لتوعية الأسرة بتجنب السفر في أيام الدراسة.');
+  if (/مواصلات|يوصلها/.test(jw)) R.push('التنسيق مع إدارة المدرسة والأسرة لتأمين وسيلة مواصلات منتظمة للطالبة.');
+  if (/والدتها|والدها|جدها|عائلية|مرافقة/.test(jw)) R.push('مراعاة ظروف الأسرة مع التأكيد على عدم ربط حضور الطالبة بها.');
+  R.push('تحديث الخطة العلاجية ومتابعة حضور الطالبة أسبوعياً من قبل الموجهة الطلابية.', 'تعويض ما فاتها من دروس بالتنسيق مع المعلمات، وتعزيزها عند انتظامها.');
+  const H = t => `<h4 style="font-family:'Readex Pro',sans-serif;font-weight:600;color:${GC_C};font-size:16px;margin:2px 0 0;padding-inline-start:8px;border-inline-start:4px solid ${GC_C}">${t}</h4>`;
+  const OL = L => `<ol style="margin:0;padding-inline-start:22px;line-height:1.7">${L.map(x => `<li>${x}</li>`).join('')}</ol>`;
+  return `<div class="a4 cm-a4">${repHead('محضر اجتماع لجنة التوجيه الطلابي لدراسة حالة طالبة')}
+    <table class="pinfo-t"><tbody><tr><th>اسم الطالبة</th><td><b>${esc(a.studentName)}</b></td><th>الصف</th><td>${esc((a.grade || '') + ' ' + (a.section || ''))}</td></tr><tr><th>الغياب بدون عذر</th><td>٥ أيام</td><th>تاريخ الاجتماع</th><td>${md ? hd(md) : '—'}</td></tr></tbody></table>
+    <p style="line-height:1.75;text-align:justify;margin:0">اجتمعت لجنة التوجيه الطلابي بالمدرسة${md ? ' بتاريخ ' + hd(md) : ''} برئاسة مديرة المدرسة أ. ${esc((c.members[0] || [])[0] || '')}، وحضور الأعضاء الموقعين أدناه، لدراسة حالة الطالبة بعد بلوغ غيابها بدون عذر خمسة أيام تطبيقاً للمادة (٣٤) من قواعد السلوك والمواظبة، ومراجعة الخطة التربوية والعلاجية المقدمة لها وتحديثها.</p>
+    ${H('أولاً: عرض الحالة ومناقشتها')}<p style="margin:0;line-height:1.75;text-align:justify">عرضت الموجهة الطلابية حالة الطالبة، إذ بلغ غيابها بدون عذر خمسة أيام، وتعود أسباب غيابها إلى ${esc(jw)}، دون تقديم عذر مقبول عن هذه الأيام. وناقشت اللجنة أسباب الغياب وأثرها على تحصيل الطالبة، وراجعت الخطة العلاجية المقدمة لها ومدى التزام الأسرة بها.</p>
+    ${H('ثانياً: الإجراءات المتخذة سابقاً')}${OL(prev)}
+    ${H('ثالثاً: التوصيات')}${OL(R.map(esc))}
+    <table><thead><tr><th style="width:28px">م</th><th>الاسم</th><th style="width:120px">الوظيفة</th><th style="width:90px">الصفة</th><th style="width:120px">التوقيع</th></tr></thead><tbody>${c.members.map((r, i) => `<tr><td>${ar(i + 1)}</td><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td>${esc(r[2])}</td>${gcSigTd(r)}</tr>`).join('')}</tbody></table></div>`;
 }
 const cmStudents = () => list('absence').filter(a => !a.closed && unex(a) >= 5).sort((p, q) => String(cmDate(p) || '9').localeCompare(String(cmDate(q) || '9')));
 function gcMeetPage(m) { const c = gcom(); const n = ar(m.no); const day = hpDay(m.date);

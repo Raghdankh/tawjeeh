@@ -1178,7 +1178,7 @@ async function openReport(pagesHTML, fileName, color) {
   const bg = document.createElement('div'); bg.className = 'rep-bg'; bg.id = 'repbg'; bg.style.setProperty('--rc', color || (typeof SEC_COL !== 'undefined' && SEC_COL[S.route]) || '#1F5E58');
   bg.innerHTML = `<div class="rep-bar"><button class="btn" data-rp="print">طباعة</button><button class="btn" data-rp="pdf">تنزيل PDF</button><button class="btn" data-rp="zoom" hidden>تكبير</button><button class="btn" data-rp="close">إغلاق</button></div><div class="rep-pages">${pagesHTML}</div>`;
   document.body.append(bg); repZoom(bg);
-  const pgs = [...bg.querySelectorAll('.a4')]; const many = pgs.length > 1;
+  const pgs = [...bg.querySelectorAll('.a4')]; const many = pgs.length > 1 && !pgs.every(p => p.classList.contains('cm-a4')); /* محاضر اللجنة المجمعة: كل محضر مستقل بدون «صفحة ١ من ١٢» */
   pgs.forEach((p, i) => { if (p.classList.contains('cover')) return; const f = document.createElement('div'); f.className = 'pfoot'; f.innerHTML = `<span>${esc(S.school)} · التوجيه الطلابي</span>${many ? `<span>صفحة ${ar(i + 1)} من ${ar(pgs.length)}</span>` : ''}`; p.append(f); });
   const IM = [...bg.querySelectorAll('img[data-img]')]; const cache = {}; await Promise.all(IM.map(async img => { const k = img.dataset.img; img.src = await (cache[k] || (cache[k] = getImage(k))); }));
   repZoom(bg); const bar = bg.querySelector('.rep-bar'); const prog = document.createElement('span'); prog.className = 'tiny'; prog.style.cssText = 'color:#fff;align-self:center'; if (pgs.length > 12) bar.append(prog);

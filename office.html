@@ -2320,7 +2320,7 @@ function csHTML(a) {
   const c = csCur(id, a); const sugg = !a.cs;
   const one = (k, v, on) => `<button type="button" class="apchip${on ? ' on' : ''}" data-cs1="${k}" data-v="${esc(v)}" aria-pressed="${on}">${on ? '✓ ' : ''}${esc(v)}</button>`;
   const many = (k, v, on) => `<button type="button" class="apchip${on ? ' on' : ''}" data-csm="${k}" data-v="${esc(v)}" aria-pressed="${on}">${on ? '✓ ' : ''}${esc(v)}</button>`;
-  return `<section class="panel apbox" style="border-color:var(--abs)"><div class="head"><h3>دراسة الحالة</h3><span class="sp"></span>${sugg ? '<button class="btn sm primary" data-cssave="1">اعتماد</button>' : ''}<button class="btn sm" data-act="csRep">طباعة دراسة الحالة</button></div>
+  return `<section class="panel apbox" style="border-color:var(--abs)"><div class="head"><h3>دراسة الحالة</h3><span class="sp"></span>${sugg ? '<button class="btn sm primary" data-cssave="1">اعتماد</button>' : ''}<button class="btn sm" data-act="csRep">طباعة دراسة الحالة</button>${unex(a) >= 5 ? '<button class="btn sm" data-act="cmRep">محضر لجنة التوجيه</button>' : ''}</div>
     <p class="tiny muted" style="margin:0">اضغطي على الخيار المناسب وينحفظ على طول. الإجراءات المتخذة (التحويل والجلسات والتواصل) تنسحب من ملفها لحالها.</p>
     <div><b class="small">سبب الغياب</b><div class="apchips">${[...new Set([...csMonthR(a), ...(c.reasons || []), ...CS_R])].map(r => many('reasons', r, (c.reasons || []).includes(r))).join('')}</div></div>
     <div><b class="small">تعيش مع</b><div class="apchips">${CS_LIVE.map(v => one('live', v, c.live === v)).join('')}</div></div>
@@ -3156,7 +3156,7 @@ function binderParts(sec) {
     const files = list('absence').sort((a, b) => unex(b) - unex(a) || String(a.studentName).localeCompare(String(b.studentName), 'ar'));
     P.push({ t: 'ملفات الطالبات متكررات الغياب', div: 1 });
     P.push({ t: 'قائمة الملفات', h: () => `<div class="a4">${repHead('ملفات الطالبات متكررات الغياب')}<table><thead><tr><th>م</th><th>الطالبة</th><th>الصف</th><th>بدون عذر</th><th>بعذر</th></tr></thead><tbody>${files.map((a, i) => `<tr><td>${ar(i + 1)}</td><td>${esc(a.studentName)}</td><td>${esc((a.grade || '') + ' ' + (a.section || ''))}</td><td>${ar(unex(a))}</td><td>${ar(exc(a))}</td></tr>`).join('') || '<tr><td colspan="5">لا توجد ملفات</td></tr>'}</tbody></table>${repSigs()}</div>` });
-    files.forEach(a => P.push({ t: a.studentName, sub: 1, h: () => { const keep = S.param; S.param = a.id; const ad = DB.docs[a.id].data; const h = absReport() + (a.plan ? apReport(ad) : '') + (csNeed(ad) && !(S.binOpt && S.binOpt.pub) ? csReport(ad, a.id) : ''); S.param = keep; return h; } }));
+    files.forEach(a => P.push({ t: a.studentName, sub: 1, h: () => { const keep = S.param; S.param = a.id; const ad = DB.docs[a.id].data; const h = absReport() + (a.plan ? apReport(ad) : '') + (unex(ad) >= 5 ? cmPage(ad, a.id) : '') + (csNeed(ad) && !(S.binOpt && S.binOpt.pub) ? csReport(ad, a.id) : ''); S.param = keep; return h; } }));
   } else if (sec === 'daily') {
     const rows = list('daily').sort((a, b) => String(a.date).localeCompare(String(b.date)) || String(a.time || '').localeCompare(String(b.time || '')));
     P.push({ t: 'سجل الحالات اليومية الطارئة', h: () => dayLogReport(rows, 'سجل الحالات اليومية الطارئة') });
@@ -3744,6 +3744,41 @@ function gcPages() { const c = gcom(); const pS = () => { const g = SIGN(); retu
     goals: `<div class="a4">${repHead('أهداف لجنة التوجيه الطلابي ومهامها')}<div class="boxes"><div class="box full"><h4>هدف اللجنة</h4><p>${esc(c.goal)}</p></div><div class="box full"><h4>مهام اللجنة</h4>${dcOl(c.tasks)}</div></div>${repSigs()}</div>`
   };
 }
+/* ═════════ محضر لجنة التوجيه الطلابي لكل طالبة وصل غيابها بدون عذر ٥ أيام (المادة ٣٤) ═════════ */
+const CM_FIX = { 'مسافرة جدة بسبب نقلهم إلى الباحة': 'السفر لانتقال الأسرة من جدة إلى الباحة', 'والدها مسافر لا يوجد من يوصلها': 'سفر والدها وعدم وجود من يوصلها', 'لا يوجد من يوصلها': 'عدم وجود من يوصلها', 'لا تتوفر وسائل مواصلات': 'عدم توفر وسيلة مواصلات', 'لعدم توفر وسيلة مواصلات': 'عدم توفر وسيلة مواصلات', 'مرافقة مع والدتها': 'مرافقة والدتها', 'ظروف صحية للوالد': 'ظروف صحية لوالدها' };
+const cmSick = r => /صحي|مرض/.test(r) && !/ل(وال|جد|أم|أب|خال|عم|أهل)/.test(r);
+function cmDate(a) { return ((a.done || {})['u-5-1']) || refFor(a, 'u-5') || ''; }
+function cmReasons(a, upto) { const J = []; const lim = upto ? (+upto.slice(0, 4)) * 100 + (+upto.slice(5, 7)) : 1e9;
+  amMonths().slice().sort((p, q) => (p.hy * 100 + p.hm) - (q.hy * 100 + q.hm)).forEach(m => { if (m.hy * 100 + m.hm > lim) return; (m.list || []).forEach(x => { if (!(+x.u) || !x.reason || !sameStu({ studentId: x.studentId, studentName: x.name }, a)) return;
+    String(x.reason).replace(/صحيه/g, 'صحية').split(/\s*\+\s*/).forEach(r => { r = r.trim(); if (!r) return;
+      const t = cmSick(r) ? 'ظروف صحية لم تُراجع فيها المستوصف فلم يتوفر لها عذر طبي' : /^(مسافر[ةه]?|سفر|السفر)$/.test(r) ? 'السفر مع الأسرة أثناء أيام الدراسة' : (CM_FIX[r] || r);
+      if (!J.includes(t)) J.push(t); }); }); });
+  if (J.some(t => /لانتقال/.test(t))) return J.filter(t => t !== 'السفر مع الأسرة أثناء أيام الدراسة');
+  return J; }
+function cmPage(a, id) {
+  id = id || S.param; const md = cmDate(a); const c = gcom(); const J = cmReasons(a, md); const jw = J.join('، وإلى ') || 'أسباب لم تقدم عنها الأسرة عذراً مقبولاً';
+  const d3 = ((a.done || {})['u-3-0']) || refFor(a, 'u-3'); const s3 = (a.log || []).filter(l => l.type === 'session' && l.ms === 'u-3' && (!md || l.date <= md)).map(l => l.date)[0];
+  const hd = v => `<span dir="rtl" style="white-space:nowrap;unicode-bidi:isolate">${String(v || '').split('-').reverse().map(x => ar(+x)).join('\u200F/\u200F')}هـ</span>`;
+  const prev = [(d3 && (!md || d3 <= md) ? `تحويل الطالبة للموجهة الطلابية بتاريخ ${hd(d3)}` : 'تحويل الطالبة للموجهة الطلابية') + ' بعد بلوغ غيابها بدون عذر ثلاثة أيام، لدراسة حالتها وتقديم الخدمات التربوية المناسبة لها.'];
+  if (s3) prev.push(`عقد جلسة توجيه فردي مع الطالبة بتاريخ ${hd(s3)} لمناقشة أسباب الغياب وتوضيح أهمية المواظبة وقواعد السلوك والمواظبة.`);
+  prev.push('قيام إدارة المدرسة باستدعاء وليّة الأمر وإبلاغها بالإجراءات المترتبة على غياب ابنتها، وأخذ التعهد الخطي بالالتزام بالخطة.', 'إعداد خطة علاجية للطالبة، ومتابعة خطة التعلم في أيام الغياب مع المعلمات.');
+  const R = ['استدعاء وليّة أمر الطالبة من قبل إدارة المدرسة لمناقشة أسباب الغياب، وتنبيهها بالإجراءات المترتبة على استمرار غياب ابنتها وفق قواعد السلوك والمواظبة.'];
+  if (/المستوصف/.test(jw)) R.push('التنسيق مع إدارة المدرسة لتوعية الأسرة بإحضار التقرير الطبي (صحتي) عن كل يوم غياب مرضي، وعدم قبول الغياب المرضي دون تقرير.');
+  if (/السفر مع الأسرة/.test(jw)) R.push('التنسيق مع إدارة المدرسة لتوعية الأسرة بتجنب السفر في أيام الدراسة، وتنظيم مواعيد السفر في الإجازات الرسمية.');
+  if (/مواصلات|يوصلها/.test(jw)) R.push('التنسيق مع إدارة المدرسة والأسرة لتأمين وسيلة مواصلات منتظمة للطالبة، والاستفادة من النقل المدرسي إن توفر.');
+  if (/والدتها|والدها|جدها|عائلية|مرافقة/.test(jw)) R.push('مراعاة ظروف الأسرة مع التأكيد على عدم ربط حضور الطالبة بالظروف العائلية، وتقديم الدعم المناسب لها.');
+  R.push('تحديث الخطة العلاجية للطالبة، واستمرار تقديم الخدمات التربوية لها ومتابعة حضورها أسبوعياً من قبل الموجهة الطلابية.', 'تعويض ما فاتها من دروس بالتنسيق مع المعلمات، وتعزيز الطالبة وتحفيزها عند انتظامها.');
+  return `<div class="a4">${repHead('محضر اجتماع لجنة التوجيه الطلابي لدراسة حالة طالبة')}<p style="text-align:center;margin:-4px 0 6px;color:#5a6b65">دراسة حالة غياب طالبة بدون عذر (المادة ٣٤ من قواعد السلوك والمواظبة)</p>
+    <div class="pband" style="border-color:${GC_C};background:#EEF4F1"><small style="color:${GC_C}">${esc((a.grade || '') + ' ' + (a.section || ''))}</small><b>${esc(a.studentName)}</b></div>
+    <table class="pinfo-t"><tbody><tr><th>الغياب بدون عذر</th><td>٥ أيام</td><th>تاريخ الاجتماع</th><td>${md ? hd(md) : '—'}</td></tr></tbody></table>
+    <p style="line-height:1.9;text-align:justify;margin:8px 0">اجتمعت لجنة التوجيه الطلابي بالمدرسة${md ? ' بتاريخ ' + hd(md) : ''} برئاسة مديرة المدرسة أ. ${esc((c.members[0] || [])[0] || '')}، وحضور الأعضاء الموقعين أدناه، وذلك لدراسة حالة الطالبة <b>${esc(a.studentName)}</b> بعد بلوغ غيابها بدون عذر خمسة أيام، ومراجعة الخطة التربوية والعلاجية المقدمة لها وتحديثها وفق قواعد السلوك والمواظبة.</p>
+    <div class="boxes"><div class="box full"><h4>أولاً: عرض الحالة</h4><p>عرضت الموجهة الطلابية حالة الطالبة، إذ بلغ غيابها بدون عذر خمسة أيام، وتعود أسباب غيابها إلى ${esc(jw)}، دون تقديم عذر مقبول عن هذه الأيام.</p></div>
+    <div class="box full"><h4>ثانياً: الإجراءات المتخذة سابقاً</h4><ol>${prev.map(x => `<li>${x}</li>`).join('')}</ol></div>
+    <div class="box full"><h4>ثالثاً: المناقشة</h4><p>ناقشت اللجنة أسباب غياب الطالبة وأثرها على تحصيلها الدراسي، كما راجعت اللجنة الخطة العلاجية المقدمة للطالبة ومدى التزام الأسرة بها.</p></div>
+    <div class="box full"><h4>رابعاً: التوصيات</h4>${dcOl(R)}</div></div>
+    <table><thead><tr><th>الاسم</th><th style="width:110px">عملها في اللجنة</th><th style="width:140px">الوظيفة</th><th style="width:110px">التوقيع</th></tr></thead><tbody>${c.members.map(r => `<tr><td>${esc(r[0])}</td><td>${esc(r[2])}</td><td>${esc(r[1])}</td>${gcSigTd(r)}</tr>`).join('')}</tbody></table>${repSigs()}</div>`;
+}
+const cmStudents = () => list('absence').filter(a => !a.closed && unex(a) >= 5).sort((p, q) => String(cmDate(p) || '9').localeCompare(String(cmDate(q) || '9')));
 function gcMeetPage(m) { const c = gcom(); const n = ar(m.no); const day = hpDay(m.date);
   return `<div class="a4">${repHead('محضر الاجتماع الدوري لأعضاء لجنة التوجيه الطلابي')}
     <p style="line-height:2;text-align:justify;margin-bottom:8px">الحمد لله رب العالمين، والصلاة والسلام على سيد المرسلين، محمد بن عبدالله وعلى آله وصحبه وسلم.... وبعد، فإنه في يوم ${esc(day)} الموافق <span dir="rtl" style="white-space:nowrap;unicode-bidi:isolate">${(m.date || '').split('-').reverse().map(v => ar(+v)).join('\u200F/\u200F')}هـ</span> تم عقد الاجتماع الدوري رقم (${n}) لأعضاء لجنة التوجيه الطلابي في المدرسة${m.purpose ? ' ' + esc(m.purpose) : ''}، وتمت مناقشة الأعمال التالية:</p>
@@ -4154,6 +4189,7 @@ function fxParts(sec) {
     att();
   } else if (sec === 'gcom') { const G = gcPages(); P.push({ t: 'قرار تشكيل لجنة التوجيه الطلابي', h: () => G.dec }); P.push({ t: 'أهداف اللجنة ومهامها', h: () => G.goals });
     const M = gcMeets(); if (M.length) { P.push({ t: 'محاضر الاجتماعات', div: 1 }); M.forEach(m => P.push({ t: 'الاجتماع الدوري رقم (' + ar(m.no) + ') — ' + hij(m.date), sub: 1, h: () => gcMeetPage(m) })); }
+    const CS5 = cmStudents(); if (CS5.length) { P.push({ t: 'اجتماعات دراسة حالات الغياب (٥ أيام بدون عذر)', div: 1 }); CS5.forEach(a => P.push({ t: a.studentName + (cmDate(a) ? ' — ' + hij(cmDate(a)) : ''), sub: 1, h: () => cmPage(DB.docs[a.id].data, a.id) })); }
   } else if (sec === 'rights') { const R = rtPages(); P.push({ t: 'مقدمة', h: () => R.intro }); P.push({ t: 'حقوق المتعلم وحمايته', div: 1 }); P.push({ t: 'الرؤية والرسالة والأهداف', h: () => R.vision });
     P.push({ t: 'تشكيل فريق حماية المتعلم ومهامه', h: () => R.team }); P.push({ t: 'حقوق المتعلم وواجباته', h: () => R.rights }); P.push({ t: 'الإجراءات الوقائية والعلاجية', h: () => R.proc });
     const M = rtMeets(); if (M.length) { P.push({ t: 'الاجتماعات', div: 1 }); M.forEach(m => P.push({ t: 'الاجتماع ' + (CN_ORD[m.no] || ar(m.no)) + (m.kind ? ' (' + m.kind + ')' : ''), sub: 1, h: () => rtMeetPage(m) })); }
@@ -5136,6 +5172,7 @@ document.addEventListener('click', async e => {
   else if (act === 'dayAdd') dayForm(null);
   else if (act === 'dayLog') { const f = S.filter.day || 'today'; const td = todayH(); const rows = list('daily').filter(r => f === 'today' ? r.date === td : f === 'month' ? String(r.date || '').startsWith(td.slice(0, 7)) : f === 'open' ? r.status !== 'مغلقة' : true).filter(r => (S.filter.dayt || 'all') === 'all' || r.type === S.filter.dayt).sort((a, b) => String(a.date).localeCompare(String(b.date)) || String(a.time || '').localeCompare(String(b.time || ''))); openReport(dayLogReport(rows, 'سجل الحالات اليومية الطارئة' + (f === 'today' ? ' — ' + hij(td) : f === 'month' ? ' — شهر ' + hij(td).replace(/^\S+ /, '') : '')), 'الحالات-الطارئة'); }
   else if (act === 'absRep') { const nm = DB.docs[S.param].data.studentName; openSheet('تقرير الغياب', `<div class="reps"><button type="button" class="rep-btn" data-absrep="all" style="--c:var(--abs)"><b>التقرير الكامل</b><small>إجراءات الموجهة وإجراءات الإدارة، وتوقيع الموجهة والمديرة</small></button><button type="button" class="rep-btn" data-absrep="m" style="--c:var(--abs)"><b>إجراءات الموجهة فقط</b><small>لملف أعمالك: إجراءاتك أنتِ وتوقيعك</small></button></div>`, async () => false, `--c:var(--abs);--cs:var(--abs-soft)`); }
+  else if (act === 'cmRep') { const a0 = DB.docs[S.param].data; openReport(cmPage(a0, S.param), 'محضر-لجنة-التوجيه-' + a0.studentName, GC_C); }
   else if (act === 'csRep') { const a0 = DB.docs[S.param].data; openReport(csReport(a0), 'دراسة-حالة-' + a0.studentName); }
   else if (act === 'absImp') { S.filter.abs = 'imp'; rerender(); }
   else if (act === 'absWatch') { S.filter.abs = 'watch'; rerender(); }
@@ -5226,7 +5263,7 @@ function anonHTML(html, keep) {
   const fix = (h, mask) => h.replace(/>([^<]+)</g, (m, t) => { let x = t; if (mask) for (const f of list0) if (x.includes(f)) x = x.split(f).join(forms.get(f));
     x = x.replace(/(?:\+?966|0)5[0-9]{8}|(?:\+?٩٦٦|٠)٥[٠-٩]{8}/g, '—').replace(/\b[12][0-9]{9}\b|[١٢][٠-٩]{9}/g, '—'); return '>' + x + '<'; });
   /* الجداول (القوائم) بالأسماء الكاملة، وصفحات الطالبة الواحدة والصفحات السرية بالحروف الأولى */
-  const PRIV = /^(تقرير متابعة غياب طالبة|خطة علاجية|دراسة حالة|سجل الحالات السلوكية|حالات الملاحظات السلوكية|سجل جلسات التوجيه الفردي|نموذج توثيق حالة|تقرير لقاء توجيه فردي)/;
+  const PRIV = /^(تقرير متابعة غياب طالبة|محضر اجتماع لجنة التوجيه الطلابي لدراسة حالة|خطة علاجية|دراسة حالة|سجل الحالات السلوكية|حالات الملاحظات السلوكية|سجل جلسات التوجيه الفردي|نموذج توثيق حالة|تقرير لقاء توجيه فردي)/;
   let cur = false;
   return html.split(/(?=<div class="a4)/).map(ch => { const t = (ch.match(/<div class="rtitle"><h2>([^<]*)</) || [])[1]; if (t != null) cur = PRIV.test(t.trim()); else if (!/^<div class="a4/.test(ch)) cur = false; return fix(ch, cur || /class="pband"/.test(ch) && /متابعة غياب|خطة علاجية|دراسة حالة/.test(ch)); }).join('');
 }

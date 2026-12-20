@@ -5102,7 +5102,10 @@ document.addEventListener('click', async e => {
   if (d.dayedit) { dayForm(d.dayedit); return; }
   if (d.dayai) { aiDaily(d.dayai); return; }
   if (d.stepdate) { e.preventDefault(); stepDate_(d.stepdate); return; }
-  if (d.absrep) { const only = d.absrep === 'm'; const nm = DB.docs[S.param].data.studentName; closeSheet(); openReport(absReport(only), (only ? 'إجراءات-الموجهة-' : 'غياب-') + nm); return; }
+  if (d.absrep) { const only = d.absrep === 'm'; const ad = DB.docs[S.param].data; const nm = ad.studentName; closeSheet();
+    if (d.absrep === 'cm') { openReport(cmPage(ad, S.param), 'محضر-لجنة-التوجيه-' + nm, GC_C); return; }
+    const full = absReport(only) + (only ? '' : (ad.plan ? apReport(ad) : '') + (unex(ad) >= 5 ? cmPage(ad, S.param) : '') + (csNeed(ad) ? csReport(ad, S.param) : ''));
+    openReport(full, (only ? 'إجراءات-الموجهة-' : 'ملف-غياب-') + nm); return; }
   if (d.role) { e.preventDefault(); const k = d.role; absUpdate(x => { x.roles = x.roles || {}; const cur = roleOf(x, k); x.roles[k] = cur === 'm' ? 'a' : 'm'; }, ''); return; }
   if (d.prep || d.prep1) { const id = d.prep || d.prep1; const p = { id, ...DB.docs[id].data }; if (d.prep) openReport(progReport(p), 'تقرير-' + p.title); else openReport(progReport1(p), 'تقرير-مختصر-' + p.title); return; }
   if (d.pcol) { progUpdate(x => { x.color = d.pcol; }); return; }
@@ -5180,8 +5183,8 @@ document.addEventListener('click', async e => {
   else if (act === 'absAI') aiAbsence(S.param);
   else if (act === 'dayAdd') dayForm(null);
   else if (act === 'dayLog') { const f = S.filter.day || 'today'; const td = todayH(); const rows = list('daily').filter(r => f === 'today' ? r.date === td : f === 'month' ? String(r.date || '').startsWith(td.slice(0, 7)) : f === 'open' ? r.status !== 'مغلقة' : true).filter(r => (S.filter.dayt || 'all') === 'all' || r.type === S.filter.dayt).sort((a, b) => String(a.date).localeCompare(String(b.date)) || String(a.time || '').localeCompare(String(b.time || ''))); openReport(dayLogReport(rows, 'سجل الحالات اليومية الطارئة' + (f === 'today' ? ' — ' + hij(td) : f === 'month' ? ' — شهر ' + hij(td).replace(/^\S+ /, '') : '')), 'الحالات-الطارئة'); }
-  else if (act === 'absRep') { const nm = DB.docs[S.param].data.studentName; openSheet('تقرير الغياب', `<div class="reps"><button type="button" class="rep-btn" data-absrep="all" style="--c:var(--abs)"><b>التقرير الكامل</b><small>إجراءات الموجهة وإجراءات الإدارة، وتوقيع الموجهة والمديرة</small></button><button type="button" class="rep-btn" data-absrep="m" style="--c:var(--abs)"><b>إجراءات الموجهة فقط</b><small>لملف أعمالك: إجراءاتك أنتِ وتوقيعك</small></button></div>`, async () => false, `--c:var(--abs);--cs:var(--abs-soft)`); }
-  else if (act === 'cmRep') { const a0 = DB.docs[S.param].data; openReport(cmPage(a0, S.param), 'محضر-لجنة-التوجيه-' + a0.studentName, GC_C); }
+  else if (act === 'absRep') { const nm = DB.docs[S.param].data.studentName; openSheet('تقرير الغياب', `<div class="reps"><button type="button" class="rep-btn" data-absrep="all" style="--c:var(--abs)"><b>ملف الطالبة كاملاً</b><small>التقرير، والخطة العلاجية، ومحضر لجنة التوجيه (عند ٥ أيام)، ودراسة الحالة</small></button><button type="button" class="rep-btn" data-absrep="m" style="--c:var(--abs)"><b>إجراءات الموجهة فقط</b><small>لملف أعمالك: إجراءاتك أنتِ وتوقيعك</small></button>${unex(DB.docs[S.param].data) >= 5 ? '<button type="button" class="rep-btn" data-absrep="cm" style="--c:#3B6E3A"><b>محضر لجنة التوجيه الطلابي</b><small>اجتماع اللجنة عند بلوغ الغياب ٥ أيام بدون عذر</small></button>' : ''}</div>`, async () => false, `--c:var(--abs);--cs:var(--abs-soft)`); }
+  else if (act === 'cmRep') { const a0 = DB.docs[S.param].data; try { closeSheet(); } catch (e) {} openReport(cmPage(a0, S.param), 'محضر-لجنة-التوجيه-' + a0.studentName, GC_C); }
   else if (act === 'csRep') { const a0 = DB.docs[S.param].data; openReport(csReport(a0), 'دراسة-حالة-' + a0.studentName); }
   else if (act === 'absImp') { S.filter.abs = 'imp'; rerender(); }
   else if (act === 'absWatch') { S.filter.abs = 'watch'; rerender(); }

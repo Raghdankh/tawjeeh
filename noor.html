@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>نصوص دراسة الحالة لنظام نور</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap">
+<script src="config.js"></script>
+<script src="masar.js"></script>
+<style>
+:root{color-scheme:light;--bg:#F2F6F5;--ink:#15211F;--mut:#4F5F5C;--line:#D0DCD9;--teal:#0B6E5F;--red:#B3363B;--gold:#8A5A00;--goldbg:#FFF3D6}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.75 "IBM Plex Sans Arabic",Tahoma,sans-serif}
+button,input{font:inherit;color:inherit}button{cursor:pointer}:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+h1,h2,p{margin:0}h1{font-size:26px;line-height:1.4}h2{font-size:19px;line-height:1.5}
+.w{max-width:860px;margin:0 auto;padding-inline:16px}
+header{background:var(--teal);color:#fff;padding:calc(16px + env(safe-area-inset-top,0px)) 0 18px}
+main{padding-block:16px 60px;display:grid;gap:12px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.bar input{flex:1 1 220px;border:1.5px solid var(--line);border-radius:10px;padding:9px 12px;background:#fff;font-size:17px}
+.chip{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:6px 14px;min-height:42px;font-weight:600}
+.chip[aria-pressed=true]{background:var(--teal);border-color:var(--teal);color:#fff}
+.btn{border:0;border-radius:10px;background:var(--teal);color:#fff;font-weight:700;padding:9px 16px;min-height:44px}
+.btn.g{background:#fff;color:var(--teal);border:1.5px solid var(--teal)}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.card>.h{width:100%;border:0;background:none;text-align:start;padding:13px 16px;display:flex;gap:12px;align-items:center}
+.card .nm{flex:1;font-weight:700;font-size:18px}.card .nm small{display:block;font-weight:500;color:var(--mut);font-size:15px}
+.n{background:#FBE9E7;color:var(--red);border-radius:10px;padding:4px 12px;font-weight:700;white-space:nowrap}
+.ok{color:var(--teal);font-weight:700;font-size:15px;white-space:nowrap}
+.b{border-top:1px solid var(--line);padding:14px 16px;display:grid;gap:14px}
+.q{background:var(--goldbg);border-radius:12px;padding:12px;display:grid;gap:8px}.q b{color:var(--gold)}
+.fld{display:grid;gap:6px}.fld .t{display:flex;align-items:center;gap:10px}.fld .t b{flex:1;color:var(--teal)}
+.fld pre{margin:0;white-space:pre-wrap;font:inherit;background:#F6F9F8;border:1px solid var(--line);border-radius:10px;padding:10px 12px;user-select:text;-webkit-user-select:text}
+.cp{border:1.5px solid var(--teal);color:var(--teal);background:#fff;border-radius:9px;padding:4px 14px;min-height:40px;font-weight:700}
+.msg{background:#FBE3E4;color:var(--red);border-radius:10px;padding:10px 14px;font-weight:600}
+form.card{padding:18px;display:grid;gap:12px;max-width:420px}form label{display:grid;gap:4px;font-weight:600}form input{border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;direction:ltr}
+.toast{position:fixed;bottom:calc(18px + env(safe-area-inset-bottom,0px));inset-inline:0;margin:auto;width:max-content;max-width:90%;background:var(--ink);color:#fff;padding:10px 20px;border-radius:12px;font-weight:600}
+</style>
+</head>
+<body>
+<header><div class="w"><h1>نصوص دراسة الحالة لنظام نور</h1><p>لكل طالبة بلغت ٣ أيام بدون عذر: انسخي الخانة والصقيها في نور.</p></div></header>
+<main class="w" id="app"><p>جارٍ التحميل…</p></main>
+<div class="toast" id="toast" role="status" hidden></div>
+<script>
+{
+"use strict";
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const ar=n=>String(n).replace(/\d/g,d=>"٠١٢٣٤٥٦٧٨٩"[d]);
+const norm=s=>String(s||"").replace(/[أإآ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي").replace(/[ً-ْ]/g,"").replace(/\s+/g," ").trim();
+const HM=["محرم","صفر","ربيع الأول","ربيع الآخر","جمادى الأولى","جمادى الآخرة","رجب","شعبان","رمضان","شوال","ذو القعدة","ذو الحجة"];
+const hij=v=>{const m=/^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(v||"");return m&&+m[1]<1600?ar(+m[3])+" "+HM[+m[2]-1]+" "+ar(m[1])+"هـ":(v||"");};
+/* نفس قوائم وصياغات دراسة الحالة في office.html */
+const R0="ظروف صحية، ولم تراجع المستوصف إلا في يوم واحد، فلا يوجد عذر طبي لبقية الأيام";
+const CS_R=[R0,"كانت متعبة ولم تراجع المستوصف أبداً، فلا يوجد عذر طبي","ظرف صحي بتقرير طبي","ظرف أسري","السفر","السهر واضطراب النوم","عدم الرغبة في الحضور","مشكلات مع الزميلات","بُعد المسكن أو المواصلات","تهاون الأسرة في المتابعة"];
+const DIAG=["يرجع غياب الطالبة إلى ظروف صحية لم تُراجع فيها المستوصف إلا في يوم واحد، فلم يتوفر لها عذر طبي عن بقية أيام الغياب، مع حاجة الأسرة للتوعية بأهمية مراجعة المستوصف وإحضار التقرير الطبي عن كل يوم غياب","يرجع غياب الطالبة إلى وعكات صحية دون أي مراجعة طبية، فلا يتوفر لها عذر رسمي، مع حاجة الأسرة للتوعية بأهمية التقرير الطبي لقبول العذر","غياب الطالبة لظرف صحي موثق بتقرير طبي","يتأثر حضور الطالبة بظروف أسرية","تغيبت الطالبة بسبب السفر مع الأسرة","يتأثر حضور الطالبة بالسهر واضطراب مواعيد النوم","تظهر لدى الطالبة قلة رغبة في الحضور للمدرسة","يتأثر حضور الطالبة بمشكلات مع زميلاتها","يتأثر حضور الطالبة ببعد المسكن أو صعوبة المواصلات","يظهر تهاون من الأسرة في متابعة حضور الطالبة"];
+const REC=["التنسيق مع إدارة المدرسة لتوعية الأسرة بإحضار التقرير الطبي (صحتي) عن كل يوم غياب مرضي","متابعة حضور الطالبة أسبوعياً لمدة شهر","تعزيز الطالبة وتحفيزها عند انتظامها","تعويض ما فاتها من دروس بالتنسيق مع المعلمات","متابعة التزام الأسرة بالخطة بالتنسيق مع إدارة المدرسة","إحالة الطالبة للجنة التوجيه الطلابي","مخاطبة الجهات ذات الاختصاص وفق نظام حماية الطفل"];
+const FACT={live:["تعيش مع",["الوالدين","الأم","الأب","الأقارب"]],health:["الحالة الصحية",["سليمة","تمرض أحياناً","لديها مرض مزمن"]],level:["المستوى الدراسي",["ممتاز","جيد جداً","جيد","مقبول","ضعيف"]]};
+const MS={"u-3":"٣ أيام بدون عذر","e-3":"٣ أيام بعذر","u-5":"٥ أيام بدون عذر","e-5":"٥ أيام بعذر"};
+const unex=a=>a.u!=null?+a.u||0:(a.days||[]).filter(d=>!d.ex).length;
+const exc=a=>a.x!=null?+a.x||0:(a.days||[]).filter(d=>d.ex).length;
+const same=(x,y)=>x.studentId&&y.studentId?x.studentId===y.studentId:norm(x.studentName)===norm(y.studentName);
+const sick=r=>CS_R.indexOf(r)>=0&&CS_R.indexOf(r)<3||(/صحي|مرض|متعب|تعب|كسر|مستشفى|عملية/.test(r)&&!/ل(وال|جد|أخ|اخ|أم|ام |أب|اب |خال|عم|أهل|اهل)/.test(r));
+const dd=v=>v===1?"يوم واحد":v===2?"يومان":ar(v)+(v>2&&v<11?" أيام":" يوماً");
+const ddG=v=>v===2?"يومين":dd(v);
+const S={sb:null,A:[],M:[],C:[],q:"",left:false,open:"",pick:{}};
+const DK="noor.copied";let done={};try{done=JSON.parse(localStorage.getItem(DK)||"{}")||{};}catch(e){}
+const isDone=f=>done[f.id]===unex(f.d);
+function mark(f){done[f.id]=unex(f.d);try{localStorage.setItem(DK,JSON.stringify(done));}catch(e){}}
+function toast(t){const e=$("#toast");e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,2000);}
+function reasons(a){if(a.cs&&(a.cs.reasons||[]).length)return{r:a.cs.reasons,src:"cs"};
+ const R=[];S.M.slice().sort((p,q)=>(p.hy*100+p.hm)-(q.hy*100+q.hm)).forEach(m=>(m.list||[]).forEach(x=>{if(x.reason&&same({studentId:x.studentId,studentName:x.name},a))R.push(String(x.reason).trim());}));
+ const U=[...new Set(R.filter(Boolean))];return U.length?{r:U,src:"month"}:{r:[R0],src:"default"};}
+function recs(a,r){if(a.cs&&(a.cs.rec||[]).length)return a.cs.rec;const u=unex(a),o=[];if(r.some(sick))o.push(REC[0]);o.push(REC[1],REC[2],REC[3],REC[4]);if(u>=5)o.push(REC[5]);if(u>=10||a.consec)o.push(REC[6]);return o;}
+function acts(f){const a=f.d,L=[];const refs=Object.entries(a.refs||{}).filter(x=>x[1]);
+ refs.forEach(([k,v])=>L.push([v,"تحويل الطالبة للموجهة الطلابية عند "+(MS[k]||k)]));if(!refs.length&&a.ref)L.push([a.ref,"تحويل الطالبة للموجهة الطلابية"]);
+ (a.log||[]).filter(l=>l.type==="session").forEach(l=>L.push([l.date,"جلسة توجيه فردي"+(l.topic?": "+l.topic:"")]));
+ S.C.filter(c=>c.absId===f.id||(!c.absId&&c.reason==="غياب"&&same(c,a))).forEach(c=>L.push([c.date,(c.type||"تواصل")+" مع ولي الأمر"]));
+ if(a.plan)L.push(["","إعداد خطة علاجية للطالبة"]);
+ return L.sort((p,q)=>String(p[0]||"9").localeCompare(String(q[0]||"9"))).map(x=>(x[0]?hij(x[0])+": ":"")+x[1]);}
+const facts=f=>{const c=f.d.cs||{},p=S.pick[f.id]||{};const o={};for(const k in FACT)o[k]=p[k]!=null?p[k]:(c[k]||"");return o;};
+function fields(f){const a=f.d,u=unex(a),x=exc(a),R=reasons(a),F=facts(f);
+ const date=(a.cs&&a.cs.date)||(a.log||[]).filter(l=>l.type==="session").map(l=>l.date).filter(Boolean).sort()[0]||"";
+ const dg=R.r.map(r=>{const i=CS_R.indexOf(r);return i>=0?DIAG[i]:"يرجع غياب الطالبة إلى "+r;}).join("، و")+".";
+ const b=[];for(const k in FACT)if(F[k])b.push(FACT[k][0]+": "+F[k]);if(date)b.push("تاريخ دراسة الحالة: "+hij(date));
+ return{R,L:[["بيانات الحالة",b.join("\n")],["وصف المشكلة","تكرار غياب الطالبة، إذ بلغ غيابها بدون عذر "+ddG(u)+(x?"، وبعذر "+ddG(x):"")+"."],["أسباب المشكلة",R.r.map(r=>"- "+r).join("\n")],["التشخيص",dg],["الإجراءات المتخذة",acts(f).map(t=>"- "+t).join("\n")],["التوصيات",recs(a,R.r).map(t=>"- "+t).join("\n")]].filter(z=>z[1])};}
+function rows(){const q=norm(S.q);return S.A.filter(f=>(!q||norm(f.d.studentName).includes(q))&&(!S.left||!isDone(f)));}
+function card(f){const a=f.d,op=S.open===f.id;
+ let h=`<section class="card"><button class="h" data-open="${esc(f.id)}" aria-expanded="${op}"><span class="nm">${esc(a.studentName)}<small>${esc([a.grade,a.section].filter(Boolean).join(" "))}</small></span>${isDone(f)?'<span class="ok">نُسخت</span>':""}<span class="n">${dd(unex(a))}</span></button>`;
+ if(op){const X=fields(f),F=facts(f);
+  h+=`<div class="b"><div class="q"><b>${a.cs?"بيانات اعتمدتيها في ملفها":"اختاري المعروف لديك فقط، والباقي لا يُكتب"}</b>${Object.entries(FACT).map(([k,[t,o]])=>`<div class="bar"><span>${t}:</span>${o.map(v=>`<button class="chip" data-f="${k}" data-v="${v}" aria-pressed="${F[k]===v}">${v}</button>`).join("")}</div>`).join("")}${X.R.src==="default"?"<p>السبب أدناه هو السبب الافتراضي، ولم يُسجل لها سبب خاص. إن كان مختلفاً فعدّليه من ملفها في المنصة.</p>":""}</div>
+  ${X.L.map((z,i)=>`<div class="fld"><div class="t"><b>${z[0]}</b><button class="cp" data-cp="${i}">نسخ</button></div><pre>${esc(z[1])}</pre></div>`).join("")}<button class="btn" data-cp="all">نسخ دراسة الحالة كاملة</button></div>`;}
+ return h+"</section>";}
+function list(){const r=rows();return r.map(card).join("")||"<p>لا توجد نتائج.</p>";}
+function render(){const n=S.A.filter(isDone).length;
+ $("#app").innerHTML=`<p><b>${ar(S.A.length)}</b> طالبة، نُسخ منها <b>${ar(n)}</b>. العلامة تنحفظ لحالها على هذا الجهاز عند النسخ.</p><div class="bar"><input id="q" type="search" placeholder="اسم الطالبة" aria-label="بحث باسم الطالبة" value="${esc(S.q)}"><button class="chip" id="left" aria-pressed="${S.left}">الباقي فقط</button></div><div id="L" style="display:grid;gap:10px">${list()}</div>`;}
+async function copy(t){try{await navigator.clipboard.writeText(t);return true;}catch(e){const x=document.createElement("textarea");x.value=t;x.style.cssText="position:fixed;opacity:0";document.body.append(x);x.select();let ok=false;try{ok=document.execCommand("copy");}catch(_){}x.remove();return ok;}}
+document.addEventListener("input",e=>{if(e.target.id==="q"){S.q=e.target.value;$("#L").innerHTML=list();}});
+document.addEventListener("click",async e=>{const b=e.target.closest("button");if(!b)return;
+ if(b.id==="left"){S.left=!S.left;render();return;}
+ if(b.dataset.open){S.open=S.open===b.dataset.open?"":b.dataset.open;render();return;}
+ const f=S.A.find(x=>x.id===S.open);if(!f)return;
+ if(b.dataset.f){const p=S.pick[f.id]=S.pick[f.id]||{};const k=b.dataset.f;p[k]=facts(f)[k]===b.dataset.v?"":b.dataset.v;$("#L").innerHTML=list();return;}
+ if(b.dataset.cp){const L=fields(f).L;const all=b.dataset.cp==="all";const t=all?L.map(z=>z[0]+":\n"+z[1]).join("\n\n"):L[+b.dataset.cp][1];
+  if(await copy(t)){if(all||+b.dataset.cp===L.length-1){mark(f);if(!S.left)render();}toast("تم النسخ");}else toast("تعذّر النسخ، ظللي النص وانسخيه يدوياً");}
+});
+function login(err){$("#app").innerHTML=`<form class="card" id="lf"><h2>دخول الموجهة</h2><p>بحساب منصة التوجيه الطلابي نفسه.</p><label>البريد الإلكتروني<input id="em" type="email" autocomplete="username" required></label><label>كلمة المرور<input id="pw" type="password" autocomplete="current-password" required></label>${err?`<p class="msg">${esc(err)}</p>`:""}<button class="btn">دخول</button></form>`;
+ $("#lf").onsubmit=async ev=>{ev.preventDefault();const r=await S.sb.auth.signInWithPassword({email:$("#em").value.trim(),password:$("#pw").value});if(r.error)return login(/Invalid login/.test(r.error.message)?"البريد أو كلمة المرور غير صحيحة.":"تعذّر الدخول، تأكدي من الإنترنت.");start();};}
+async function start(){
+ const s=(await S.sb.auth.getSession()).data.session;if(!s)return login();
+ const ad=await S.sb.from("masar_admins").select("user_id").limit(1);if(ad.error||!ad.data.length)return login("هذا الحساب ليس حساب الموجهة.");
+ const all=[];for(let i=0;;i+=1000){const r=await S.sb.from("platform_docs").select("id,kind,data").in("kind",["absence","absmonth","contact"]).order("id").range(i,i+999);if(r.error)throw r.error;all.push(...r.data);if(r.data.length<1000)break;}
+ S.M=all.filter(x=>x.kind==="absmonth").map(x=>x.data);S.C=all.filter(x=>x.kind==="contact").map(x=>x.data);
+ S.A=all.filter(x=>x.kind==="absence"&&unex(x.data)>=3).map(x=>({id:x.id,d:x.data})).sort((p,q)=>unex(q.d)-unex(p.d)||String(p.d.studentName).localeCompare(String(q.d.studentName),"ar"));
+ render();}
+(async()=>{try{S.sb=await Masar.client();if(!S.sb)throw 0;await start();}catch(e){$("#app").innerHTML='<p class="msg">تعذّر الاتصال. أعيدي تحميل الصفحة.</p>';}})();
+}
+</script>
+</body>
+</html>

@@ -56,10 +56,13 @@ main{padding-block:18px 50px;display:flex;flex-direction:column;gap:16px}
 .evh .need{display:block;font-size:13px;color:var(--mut);font-weight:500}
 .files{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
 .f{position:relative;border-radius:10px;overflow:hidden;background:var(--sunk);aspect-ratio:4/3;display:flex;align-items:flex-end;text-decoration:none;color:inherit;border:1px solid var(--line)}
-.f img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.f img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top}
 .f.doc{flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:10px;text-align:center;background:#fff}
 .f.doc svg{width:40px;height:40px}
-.f.doc span{font-size:12.5px;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.fw{display:flex;flex-direction:column;gap:5px;text-decoration:none;color:inherit}.cap{font-size:13px;line-height:1.45;color:var(--mut);text-align:center}
+.files{align-items:start}.note{font-size:14px;background:var(--sunk);border-radius:8px;padding:8px 12px}
+.rdy{border:1.5px dashed var(--gold);background:#FFFBEF;border-radius:10px;padding:10px 12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:14px}.rdy b{font-size:14px;flex:1 1 180px}
+.f.doc span{font-size:13px;line-height:1.4;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .f .x{position:absolute;top:6px;left:6px;width:32px;height:32px;border-radius:50%;border:0;background:rgba(0,0,0,.65);color:#fff;font-size:18px;line-height:1;z-index:2}
 .add{border:2px dashed var(--c);border-radius:10px;aspect-ratio:4/3;display:grid;place-items:center;text-align:center;color:var(--c);font-weight:700;font-size:14px;cursor:pointer;padding:8px;background:color-mix(in srgb,var(--c) 6%,#fff)}
 .add input{display:none}
@@ -125,6 +128,18 @@ const IND=[
  {code:"3-2-1-5",p:"جميعنا ملتزمون",t:"يلتزم المتعلمون بقواعد السلوك والانضباط المدرسي",d:"نواتج التعلم",std:"التطوير الشخصي والصحي والاجتماعي",c:"#8B5E34",
   it:[["نشر قواعد السلوك والمواظبة للمتعلمين وأولياء الأمور","سجل لائحة السلوك والمواظبة + سجل المنشورات"],["تطبيق قواعد السلوك والمواظبة","سجل الغياب والحضور + إجراءات الغياب"],["إرسال المنشورات التي تحفز على الانضباط المدرسي","سجل المنشورات"],["تفعيل أنشطة وبرامج ومسابقات متنوعة لاكتساب الانضباط الذاتي","منصة نجوم الخنساء + سجل الأنشطة والبرامج"],["تكريم الملتزمين بقواعد السلوك والمواظبة","سجل التكريم"],["إشراك الأسر في دعم الانضباط المدرسي","منصة انضباط وتميز + سجل المنشورات"],["إشراك منسوبات المدرسة في تعزيز الانضباط من خلال مبادرة (قدوة الانضباط)","سجل الانضباط المدرسي"],["تنفيذ برنامج (مدرستي مسؤوليتي) للحفاظ على الممتلكات العامة","سجل برامج التوجيه الطلابي"]]}
 ];
+/* items whose register holds student data: shown in person, never published */
+const NOTE={"1-2-1-3":[2,3,6],"1-3-1-2":[6],"1-5-1-2":[2],"2-1-1-9":[2],"3-2-1-5":[2]},NOTE_T="السجل فيه بيانات طالبات، لذلك يُعرض على فريق التقويم من جهاز الموجهة الطلابية.";
+/* prepared material, visible to the counselor only until she sends it and confirms */
+const U="https://raghdankh.github.io/tawjeeh/survey.html?s=";
+const READY=[
+ {id:"r1",ind:"1-3-1-2",item:4,title:"استبانة احتياجات الأسرة وحماية الطالبات",path:U+"mothers-1448",mime:"text/html"},
+ {id:"r2",ind:"1-5-1-1",item:4,title:"استبانة احتياجات الأسرة وحماية الطالبات",path:U+"mothers-1448",mime:"text/html"},
+ {id:"r3",ind:"2-1-1-9",item:3,title:"استبانة رضا الطالبات",path:U+"students-1448",mime:"text/html"},
+ {id:"r4",ind:"1-5-1-1",item:2,title:"منشور حقوقي وأنا طفلة",path:"@post_rights.jpg",mime:"image/jpeg"},
+ {id:"r5",ind:"1-5-1-1",item:6,title:"منشور خط مساندة الطفل ١١٦١١١",path:"@post_116111.jpg",mime:"image/jpeg"},
+ {id:"r6",ind:"1-3-1-2",item:2,title:"نشرة الأمهات: تهيئة البيت للاختبارات",path:"@exam_home.pdf",mime:"application/pdf"}];
+const readyOf=(code,item)=>S.admin?READY.filter(r=>r.ind===code&&r.item===item&&!S.files.some(f=>f.path===r.path&&f.ind===code&&f.item===item)):[];
 const BUCKET="shawahid";
 const S={sb:null,admin:false,files:[],loaded:false,err:""};
 const $=s=>document.querySelector(s);
@@ -132,19 +147,24 @@ const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;"
 const ar=n=>String(n).replace(/\d/g,d=>"٠١٢٣٤٥٦٧٨٩"[d]);
 function toast(t){const el=$("#toast");el.textContent=t;el.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>el.hidden=true,2600);}
 const pageUrl=()=>location.href.split("#")[0];
-const pub=p=>S.sb?S.sb.storage.from(BUCKET).getPublicUrl(p).data.publicUrl:"";
+const pub=p=>/^https?:/.test(p)?p:p[0]==="@"?"shawahid/"+p.slice(1):S.sb?S.sb.storage.from(BUCKET).getPublicUrl(p).data.publicUrl:"";
 const filesOf=(code,item)=>S.files.filter(f=>f.ind===code&&f.item===item);
 const isImg=f=>/^image\//.test(f.mime||"");
+const isLink=f=>/^https?:/.test(f.path||"");
+const LNK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3 3A4.5 4.5 0 0 0 11 19.4l1-1"/></svg>';
 const DOC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M6 2.5h8l4.5 4.5v14.5H6z"/><path d="M14 2.5V7h4.5"/></svg>';
 const kindColor=f=>/pdf/.test(f.mime||"")?"#C62828":/video/.test(f.mime||"")?"#6A1B9A":/sheet|excel/.test(f.mime||"")?"#2E7D32":/word|document/.test(f.mime||"")?"#1565C0":"#455A64";
 
+const miss=c=>[1,2,3,4,5,6,7,8].filter(k=>!filesOf(c,k).length).length;
+const doneN=()=>new Set(S.files.map(f=>f.ind+"|"+f.item)).size;
 function home(){
  return `${adminBar()}<div class="grid">${IND.map(i=>{const n=S.files.filter(f=>f.ind===i.code).length;
-  return `<a class="ic" href="#${i.code}" style="--c:${i.c}"><span class="code">${i.code}</span><h3>${esc(i.t)}</h3><span class="p">برنامج «${esc(i.p)}» · ${esc(i.std)}</span>${S.loaded?`<span class="n">${n?ar(n)+" ملف وصورة":"الشواهد قيد الرفع"}</span>`:""}</a>`;}).join("")}</div>`;
+  return `<a class="ic" href="#${i.code}" style="--c:${i.c}"><span class="code">${i.code}</span><h3>${esc(i.t)}</h3><span class="p">برنامج «${esc(i.p)}» · ${esc(i.std)}</span>${S.loaded?`<span class="n">${n?ar(n)+" ملف وصورة":"الشواهد قيد الرفع"}${S.admin&&miss(i.code)?` · باقي ${ar(miss(i.code))}`:""}</span>`:""}</a>`;}).join("")}</div>`;
 }
 function fileTile(f,ix){
  const x=S.admin?`<button class="x" data-del="${esc(f.id)}" aria-label="حذف">×</button>`:"";
- if(isImg(f))return `<a class="f" href="${esc(pub(f.path))}" data-img="${ix}">${x}<img src="${esc(pub(f.path))}" alt="${esc(f.title||"صورة")}" loading="lazy"></a>`;
+ if(isImg(f))return `<a class="fw" href="${esc(pub(f.path))}" data-img="${ix}"><span class="f">${x}<img src="${esc(pub(f.path))}" alt="${esc(f.title||"صورة")}" loading="lazy"></span>${f.title&&!/^(img|image|photo|screenshot|dsc|[\d_-]+$)/i.test(f.title)?`<span class="cap">${esc(f.title)}</span>`:""}</a>`;
+ if(isLink(f))return `<a class="f doc" href="${esc(f.path)}" target="_blank" rel="noopener" style="color:var(--teal)">${x}${LNK}<span style="color:var(--ink)">${esc(f.title||"رابط")}</span></a>`;
  return `<a class="f doc" href="${esc(pub(f.path))}" target="_blank" rel="noopener" style="color:${kindColor(f)}">${x}${DOC}<span style="color:var(--ink)">${esc(f.title||"ملف")}</span></a>`;
 }
 function indPage(i){
@@ -152,7 +172,7 @@ function indPage(i){
  <table class="meta" style="--c:${i.c}"><tr><th>المجال</th><td>${esc(i.d)}</td></tr><tr><th>المعيار</th><td>${esc(i.std)}</td></tr><tr><th>رمز المؤشر</th><td><bdi dir="ltr">${i.code}</bdi></td></tr><tr><th>البرنامج</th><td>${esc(i.p)}</td></tr><tr><th>نص المؤشر</th><td class="t">${esc(i.t)}</td></tr></table>
  ${i.it.map((x,j)=>{const fs=filesOf(i.code,j+1);
   return `<section class="ev ${fs.length?"":"empty"}" style="--c:${i.c}"><div class="evh"><span class="num">${ar(j+1)}</span><b>${esc(x[0])}<span class="need">${esc(x[1])}</span></b></div>
-  ${fs.length||S.admin?`<div class="files">${fs.map(f=>fileTile(f,S.files.indexOf(f))).join("")}${S.admin?`<label class="add">إضافة صور أو ملفات<input type="file" multiple accept="image/*,application/pdf,video/mp4,.doc,.docx,.xls,.xlsx,.ppt,.pptx" data-up="${i.code}|${j+1}"></label>`:""}</div>`:(S.loaded?`<p class="soon">الشاهد قيد الرفع</p>`:"")}</section>`;}).join("")}`;
+  ${fs.length||S.admin?`<div class="files">${fs.map(f=>fileTile(f,S.files.indexOf(f))).join("")}${S.admin?`<label class="add">إضافة صور أو ملفات<input type="file" multiple accept="image/*,application/pdf,video/mp4,.doc,.docx,.xls,.xlsx,.ppt,.pptx" data-up="${i.code}|${j+1}"></label>`:""}</div>`:(S.loaded?`<p class="soon">الشاهد قيد الرفع</p>`:"")}${(NOTE[i.code]||[]).includes(j+1)?`<p class="note">${NOTE_T}</p>`:""}${readyOf(i.code,j+1).map(r=>`<div class="rdy"><b>جاهز لك: ${esc(r.title)}</b><a class="btn g sm" href="${esc(pub(r.path))}" target="_blank" rel="noopener">افتحي</a><button class="btn sm" data-ready="${r.id}">أرسلتها، اعرضيها</button></div>`).join("")}</section>`;}).join("")}`;
 }
 function qrPage(){
  const mk=u=>{try{const q=qrcode(0,"M");q.addData(u);q.make();return q.createDataURL(5,2);}catch(e){return "";}};
@@ -160,7 +180,7 @@ function qrPage(){
  <h2 style="color:var(--teal)">باركودات المؤشرات</h2><p class="soon noprint">كل باركود يفتح هذه الصفحة على شواهد مؤشره مباشرة.</p>
  <div class="qrs">${IND.map(i=>`<div class="qc" style="--c:${i.c}"><img src="${mk(pageUrl()+"#"+i.code)}" alt="باركود ${i.code}"><span class="code" style="text-align:center">${i.code}</span><b>${esc(i.t)}</b><span class="soon">برنامج «${esc(i.p)}»</span></div>`).join("")}</div>`;
 }
-function adminBar(){return S.admin?`<div class="adminbar noprint"><span>وضع الموجهة: تقدرين ترفعين وتحذفين. الزائرات يشاهدن فقط.</span><span class="sp"></span><a class="btn g sm" href="#qr">باركودات المؤشرات</a><button class="btn g sm" data-act="logout">خروج</button></div>`:"";}
+function adminBar(){return S.admin?`<div class="adminbar noprint"><span>وضع الموجهة: تقدرين ترفعين وتحذفين. الزائرات يشاهدن فقط. ${S.loaded?`مكتمل ${ar(doneN())} من ${ar(80)}.`:""}</span><span class="sp"></span><a class="btn g sm" href="#qr">باركودات المؤشرات</a><button class="btn g sm" data-act="logout">خروج</button></div>`:"";}
 function render(){
  const h=decodeURIComponent(location.hash.slice(1));const i=IND.find(x=>x.code===h);
  let html;
@@ -185,7 +205,10 @@ document.addEventListener("click",async e=>{
  const del=e.target.closest("[data-del]");
  if(del){e.preventDefault();if(!del.dataset.sure){del.dataset.sure="1";del.textContent="؟";toast("اضغطي مرة ثانية للتأكيد");setTimeout(()=>{del.dataset.sure="";del.textContent="×";},3000);return;}
   const f=S.files.find(x=>x.id===del.dataset.del);if(!f)return;
-  try{const r=await S.sb.from("shawahid_files").delete().eq("id",f.id);if(r.error)throw r.error;await S.sb.storage.from(BUCKET).remove([f.path]);S.files=S.files.filter(x=>x!==f);render();toast("حُذف الملف");}catch(er){toast("تعذّر الحذف");}return;}
+  try{const r=await S.sb.from("shawahid_files").delete().eq("id",f.id);if(r.error)throw r.error;if(!/^(@|https?:)/.test(f.path))await S.sb.storage.from(BUCKET).remove([f.path]);S.files=S.files.filter(x=>x!==f);render();toast("حُذف الملف");}catch(er){toast("تعذّر الحذف");}return;}
+ const rd=e.target.closest("[data-ready]");
+ if(rd){const r=READY.find(x=>x.id===rd.dataset.ready);rd.disabled=true;
+  try{const q=await S.sb.from("shawahid_files").insert({ind:r.ind,item:r.item,title:r.title,path:r.path,mime:r.mime}).select().single();if(q.error)throw q.error;S.files.push(q.data);render();toast("صارت ظاهرة في الصفحة");}catch(er){rd.disabled=false;toast("تعذّر الحفظ");}return;}
  const im=e.target.closest("[data-img]");
  if(im){e.preventDefault();const f=S.files[+im.dataset.img];lbList=S.files.filter(x=>x.ind===f.ind&&x.item===f.item&&isImg(x));lbAt=lbList.indexOf(f);showLB();return;}
  const act=e.target.closest("[data-act]");

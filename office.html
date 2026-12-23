@@ -577,6 +577,30 @@ button,label,.btn,.clpick,.clpick *,.presets,.presets *,.chip,.chips,.subtabs,na
 .cthemes{display:flex;flex-wrap:wrap;gap:8px}.cthemes button{display:inline-flex;align-items:center;gap:8px;border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px 6px 8px;font:inherit;font-size:.88rem;cursor:pointer}.cthemes button i{width:22px;height:22px;border-radius:50%;flex:none;box-shadow:inset 0 0 0 1px rgba(0,0,0,.1)}.cthemes button[aria-pressed=true]{border-color:#1F5E58;background:#e8f2f0;font-weight:700}
 .cbup,.cthemes .cbset{display:inline-flex;align-items:center;gap:6px;border:1.5px dashed #1F5E58;color:#1F5E58;background:#f3faf8;border-radius:999px;padding:6px 14px;font:inherit;font-size:.88rem;font-weight:700;cursor:pointer}.cthemes .cbset{border-style:solid;background:#1F5E58;color:#fff}
 .cbprev{margin:6px 0 12px;border-radius:10px;overflow:hidden;box-shadow:0 2px 10px rgba(0,0,0,.12);background:#eee;min-height:120px}.cbprev img{display:block;width:100%}.cbcols{display:flex;flex-wrap:wrap;gap:6px}.cbcols button{display:inline-flex;align-items:center;gap:6px;border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:4px 10px 4px 6px;font:inherit;font-size:.85rem;cursor:pointer}.cbcols button i{width:18px;height:18px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.2)}.cbcols button[aria-pressed=true]{border-color:#1F5E58;background:#e8f2f0;font-weight:700}
+
+/* ═══ تصميم التقارير الموحد (نفس تقارير صفحة الشواهد) ═══ */
+.a4{--rc:#0F5E5A}
+.a4:has(>.rh2),.a4:has(>.fitin>.rh2){padding-top:0}
+.a4 .rh2{background:#0f5e5a;color:#fff;margin:0 calc(-15mm / var(--sk,1));padding:calc(8mm / var(--sk,1)) calc(15mm / var(--sk,1)) calc(5mm / var(--sk,1));display:flex;justify-content:space-between;align-items:center;gap:16px;border-bottom:5px solid #F2C45F}
+.a4 .rh2 h2{margin:0;font-family:"IBM Plex Sans Arabic",sans-serif;font-size:23px;font-weight:700;line-height:1.4;color:#fff}
+.a4 .rh2 .s{display:flex;align-items:center;gap:10px;font-size:12.5px;font-weight:600;white-space:nowrap;text-align:left;line-height:1.6}
+.a4 .rh2 .moe2{height:46px;width:auto;background:#fff;border-radius:8px;padding:3px 7px}
+.a4 table{border-radius:0}
+.a4 th{background:#0f5e5a!important;color:#fff!important;border-color:#0f5e5a!important;font-weight:700}
+.a4 tbody tr:nth-child(even) td{background:#f5f9f8}
+.a4 .pinfo-t th{background:#e6f0ee!important;color:#0f5e5a!important;border-color:#c9d8d5!important}
+.a4 .pinfo-t td{background:#f7fbfa!important}
+.a4 .box{border:1px solid #d5dee6!important;border-inline-start:5px solid var(--bc,#1D6FA5)!important;border-radius:8px;padding:7px 14px}
+.a4 .box h4{display:inline-block;background:var(--bc,#1D6FA5);color:#fff!important;border:0!important;padding:1px 12px!important;border-radius:6px;font-family:"IBM Plex Sans Arabic",sans-serif;font-weight:700;font-size:14.5px;margin:0 0 6px!important}
+.a4 .boxes>.box:nth-child(5n+1),.a4>.box:nth-of-type(5n+1){--bc:#1D6FA5}.a4 .boxes>.box:nth-child(5n+2){--bc:#7A4FA3}.a4 .boxes>.box:nth-child(5n+3){--bc:#B7791F}.a4 .boxes>.box:nth-child(5n+4){--bc:#2F855A}.a4 .boxes>.box:nth-child(5n+5){--bc:#B83246}
+.a4 .pband,.a4 .kv{background:#f3f8f7!important;border:1.5px solid #0f5e5a!important;border-radius:9px}
+.a4 .pband small,.a4 .kv b{color:#0f5e5a!important}
+.a4 .pband b{font-family:"IBM Plex Sans Arabic",sans-serif;font-weight:700}
+.a4 .rp-tiles div{background:#f3f8f7;border-top:4px solid #0f5e5a}
+.a4 .evid h4{display:inline-flex;background:#B83246;color:#fff!important;padding:1px 12px;border-radius:6px;font-family:"IBM Plex Sans Arabic",sans-serif;font-weight:700}
+.a4 .evid h4::before{display:none}
+.a4 .sigs{border-top:2px solid #0f5e5a;padding-top:10px}
+.a4 .sigs>div{color:#0f5e5a}.a4 .sigs i{color:#1f2a37}
 </style>
 </head>
 <body>
@@ -1076,6 +1100,8 @@ function readFields(fields, form) {
 
 /* ═════════ report (A4) ═════════ */
 function repHead(title) {
+  /* التصميم الجديد (شريط تركوازي والعنوان داخله) لكل التقارير، والمحاضر والقرارات الرسمية تبقى بالترويسة الرسمية */
+  if (!/^(محضر|قرار)/.test(String(title || ''))) return `<div class="rh2"><h2>${esc(title)}</h2><div class="s"><img class="moe2" src="moe-logo.png" alt="وزارة التعليم"><div>${esc(S.school)}<br>التوجيه الطلابي</div></div></div>`;
   return `<div class="rh"><div class="r">المملكة العربية السعودية<br>وزارة التعليم<br><small>${REGION}</small><br>${esc(S.school)}</div><img class="moe" src="moe-logo.png" alt="وزارة التعليم"><div class="l"><b>التوجيه الطلابي</b><span>${esc(S.school)}</span></div></div><div class="rtitle"><h2>${esc(title)}</h2></div>`;
 }
 function repTiles(arr) { return `<div class="rp-tiles">${arr.map(([v, l]) => `<div><b>${typeof v === 'number' ? ar(v) : esc(v)}</b><span>${esc(l)}</span></div>`).join('')}</div>`; }

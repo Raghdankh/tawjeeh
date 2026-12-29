@@ -585,8 +585,8 @@ button,label,.btn,.clpick,.clpick *,.presets,.presets *,.chip,.chips,.subtabs,na
 .a4 .rh2 h2{margin:0;font-family:"IBM Plex Sans Arabic",sans-serif;font-size:23px;font-weight:700;line-height:1.4;color:#fff}
 .a4 .rh2 .s{display:flex;align-items:center;gap:10px;font-size:12.5px;font-weight:600;white-space:nowrap;text-align:left;line-height:1.6}
 .a4 .rh2 .moe2{height:46px;width:auto;background:#fff;border-radius:8px;padding:3px 7px}
-/* تقارير مجالس الأمهات: شريط تفاحي فاتح يوفر حبر الطباعة */
-.a4.apple .rh2{background:#e6f3c0;color:#2f4a12;border-bottom-color:#a9cf4a}.a4.apple .rh2 h2{color:#2f4a12}
+/* تقارير مجالس الأمهات: شريط فاتح بنفس لون مربع التاريخ لتوفير حبر الطباعة، والشعار مدمج بدون مربع */
+.a4.lite .rh2{background:#f1f7f6;color:#0f5e5a;border-bottom:3px solid #0f5e5a}.a4.lite .rh2 h2{color:#0f5e5a}.a4.lite .rh2 .moe2{background:none;border-radius:0;padding:0;height:52px;mix-blend-mode:multiply}
 .a4 table{border-radius:0}
 .a4 th{background:#0f5e5a!important;color:#fff!important;border-color:#0f5e5a!important;font-weight:700}
 .a4 tbody tr:nth-child(even) td{background:#f5f9f8}
@@ -1250,7 +1250,7 @@ function famReport(cfg, r) {
   const kv = (r.studentName ? `<span><b>الطالبة:</b> ${esc(r.studentName)}${r.grade ? ' — ' + esc(r.grade) + ' ' + esc(r.section || '') : ''}</span>` : '') + meta.map(f => `<span><b>${f.t}:</b> ${esc(f.type === 'date' ? hij(r[f.k]) : f.type === 'number' ? ar(r[f.k]) : r[f.k])}</span>`).join('');
   const boxes = cfg.fields.filter(f => f.box && r[f.k]).map((f, i, a) => `<div class="box${cfg.k === 'council' || (a.length % 2 && i === a.length - 1) ? ' full' : ''}"><h4>${f.t}</h4>${cfg.k === 'council' ? pList(r[f.k], 'ol') : `<p>${esc(r[f.k])}</p>`}</div>`).join('');
   const photos = cfg.k === 'council' ? qrOnly(r.evLink) : evidHTML(r.photos || [], r.evLink);
-  return `<div class="a4${cfg.k === 'council' ? ' apple' : ''}">${repHead(cfg.report + (r[cfg.title] && cfg.title !== 'studentName' ? ': ' + r[cfg.title] : ''), r.date)}
+  return `<div class="a4${cfg.k === 'council' ? ' lite' : ''}">${repHead(cfg.report + (r[cfg.title] && cfg.title !== 'studentName' ? ': ' + r[cfg.title] : ''), r.date)}
     ${r[cfg.title] && cfg.title !== 'studentName' ? `<div class="rt">${esc(r[cfg.title])}</div>` : ''}<div class="kv">${kv}</div><div class="boxes">${boxes}</div>${photos}${repSigs()}</div>`;
 }
 function famLogReport(cfg, rows) {

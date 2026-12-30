@@ -1,0 +1,30 @@
+{
+ "id": "/tawjeeh/index.html",
+ "name": "منصة التوجيه الطلابي",
+ "short_name": "التوجيه الطلابي",
+ "lang": "ar",
+ "dir": "rtl",
+ "start_url": "../index.html",
+ "scope": "../",
+ "display": "standalone",
+ "background_color": "#ffffff",
+ "theme_color": "#1F5E58",
+ "icons": [
+  {
+   "src": "platform-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "platform-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "platform-mask.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}

@@ -1,0 +1,30 @@
+{
+ "id": "/tawjeeh/indibat.html",
+ "name": "انضباط وتميّز",
+ "short_name": "انضباط وتميّز",
+ "lang": "ar",
+ "dir": "rtl",
+ "start_url": "../indibat.html",
+ "scope": "../",
+ "display": "standalone",
+ "background_color": "#ffffff",
+ "theme_color": "#C9557F",
+ "icons": [
+  {
+   "src": "indibat-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "indibat-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "indibat-mask.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}

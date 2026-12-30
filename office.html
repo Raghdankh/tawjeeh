@@ -1943,6 +1943,8 @@ function vProgramOne() {
     <section class="panel"><div class="head"><h3>خطة التنفيذ</h3><span class="tiny muted">علّمي على الخطوات اللي نفذتيها، وهي اللي تطلع في التقرير</span><span class="sp"></span><button class="btn primary sm" data-act="pStep">＋ خطوة</button></div>
       ${st.length ? `<ol class="steps">${st.map((s, i) => `<li class="${s.done ? 'done' : ''}"><label class="chk" style="--sc:${c}"><input type="checkbox" data-pdone="${i}" ${s.done ? 'checked' : ''}><span>${esc(s.t)}${stepDate(s) || s.who ? `<small>${[stepDate(s), s.who].filter(Boolean).map(esc).join(' · ')}</small>` : ''}${s.done && s.doneAt ? `<small>نُفّذت: ${esc(hij(s.doneAt))}</small>` : ''}</span></label>
         <span class="sbtn"><button class="btn sm ghost" data-pmv="${i}:-1" aria-label="لأعلى" ${i ? '' : 'disabled'}>↑</button><button class="btn sm ghost" data-pstep="${i}" aria-label="تعديل">✎</button><button class="btn sm ghost" data-pdel="${i}" aria-label="حذف">✕</button></span></li>`).join('')}</ol>` : '<p class="small muted">أضيفي خطوات التنفيذ: الأنشطة والفعاليات ومواعيدها والمسؤولة عنها.</p>'}</section>
+    ${(p.phases || []).length ? `<section class="panel"><div class="head"><h3>${esc(p.phTitle || 'خطة أعمال الموجهة خلال الاختبارات')}</h3><span class="sp"></span><button class="btn sm primary" data-act="pRepPh">طباعة الخطة</button></div>
+      ${p.phases.map(ph => `<div style="margin:8px 0"><b style="color:${c}">${esc(ph.k)}</b> <span class="tiny muted">${hpDay(ph.from)} ${esc(hij(ph.from))} — ${hpDay(ph.to)} ${esc(hij(ph.to))}</span><ol class="goals" style="margin-top:4px">${(ph.items || []).map(t => `<li>${esc(t)}</li>`).join('')}</ol></div>`).join('')}</section>` : ''}
     ${ideasHTML(id)}
     <section class="panel"><div class="head"><h3>الشواهد</h3><span class="tiny muted">${ar((p.photos || []).length)} صورة</span><span class="sp"></span><label class="btn primary sm" style="cursor:pointer">＋ صور<input type="file" accept="image/*" multiple data-pph hidden></label></div>
       <p class="tiny muted" id="pphMsg">صور البرنامج كلها هنا. أول ١٢ صورة تظهر في التقرير، وتقدرين ترتيبها بالسهم.</p>${evLinkBox('prog:' + id, p.evLink)}
@@ -1984,6 +1986,17 @@ function pInfoTable(p) {
   return `<table class="pinfo-t"><tbody>${rows.map(rw => `<tr>${rw.map(([k, v]) => `<th>${k}</th><td${rw.length === 1 ? ' colspan="3"' : ''}>${esc(v)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
 }
 const pList = (t, tag = 'ol') => { const l = lines(t); return l.length ? `<${tag}>${l.map(x => `<li>${esc(x)}</li>`).join('')}</${tag}>` : '<p>—</p>'; };
+/* خطة أعمال الموجهة الطلابية خلال الاختبارات (قبل · أثناء · بعد) داخل البرنامج */
+function progPhasePages(p) {
+  const PH = p.phases || []; if (!PH.length) return '';
+  const dd = d => `<span dir="rtl" style="white-space:nowrap;unicode-bidi:isolate">${hpDay(d)} ${esc(hij(d))}</span>`;
+  const row = (i, t) => `<tr><td style="text-align:center">${ar(i)}</td><td>${esc(t)}</td><td></td><td></td><td></td></tr>`;
+  return PH.map(ph => `<div class="a4 prep-a4">${repHead(p.phTitle || 'خطة أعمال الموجهة الطلابية خلال الاختبارات')}
+    <div class="pband"><small>${esc(p.title)}</small><b>${esc(ph.k)}</b></div>
+    <table class="pinfo-t"><tbody><tr><th>من</th><td>${dd(ph.from)}</td><th>إلى</th><td>${dd(ph.to)}</td></tr></tbody></table>
+    <table><thead><tr><th style="width:30px">م</th><th>الأعمال والخدمات</th><th style="width:44px">نُفّذ</th><th style="width:56px">لم يُنفّذ</th><th style="width:120px">ملاحظات</th></tr></thead><tbody>${(ph.items || []).map((t, i) => row(i + 1, t)).join('')}</tbody></table>
+    <table style="margin-top:8px"><thead><tr><th colspan="5" style="text-align:center">ما يستجد من أعمال وخدمات</th></tr></thead><tbody>${[1, 2, 3].map(i => `<tr><td style="width:30px;text-align:center">${ar(i)}</td><td style="height:26px"></td><td style="width:44px"></td><td style="width:56px"></td><td style="width:120px"></td></tr>`).join('')}</tbody></table>${repSigs()}</div>`).join('');
+}
 function progReport(p, full) {
   const st0 = p.steps || []; const st = st0.some(x => x.done) ? st0.filter(x => x.done) : st0; const gs = p.id ? progGroups(p.id) : []; const photos = (p.photos || []).concat(...gs.map(g => g.photos || []));
   const page1 = `<div class="a4 prep-a4">${repHead('تقرير تنفيذ برنامج', p.end || p.start)}<div class="pband"><small>${esc([p.form, p.domain].filter(Boolean).join(' · '))}</small><b>${esc(p.title)}</b></div>${pInfoTable(p)}
@@ -1992,7 +2005,7 @@ function progReport(p, full) {
     ${gs.length ? `<div class="box full"><h4>لقاءات التوجيه الجمعي (${ar(gs.length)})</h4><table><thead><tr><th style="width:28px">م</th><th>الموضوع</th><th style="width:120px">التاريخ</th><th>الفصل</th><th style="width:70px">الحاضرات</th></tr></thead><tbody>${gs.map((g, i) => `<tr><td>${ar(i + 1)}</td><td>${esc(g.topic)}</td><td>${esc(hij(g.date))}</td><td>${esc((g.classes || []).join('، '))}</td><td>${g.count ? ar(g.count) : '—'}</td></tr>`).join('')}</tbody></table></div>` : ''}
     <div class="box"><h4>النتائج والأثر${p.achieve ? ` <span style="font-weight:500">(تحقق الأهداف ${ar(p.achieve)}٪)</span>` : ''}</h4>${pList(p.results, 'ul')}</div>
     <div class="box"><h4>التوصيات</h4>${pList(p.recs, 'ul')}</div></div>${photos.length || evOk(p.evLink) ? `<div class="evid"><div class="evhead"><h4>الشواهد</h4>${evQR(p.evLink)}</div>${photos.length ? `<div class="thumbs">${photos.slice(0, 12).map(x => `<figure><img data-img="${esc(x)}" alt=""></figure>`).join('')}</div>` : ''}</div>` : ''}${repSigs()}</div>`;
-  return page1;
+  return page1 + progPhasePages(p);
 }
 function progReport1(p) {
   const st = p.steps || []; const ph = (p.photos || []).concat(...(p.id ? progGroups(p.id) : []).map(g => g.photos || [])).slice(0, 6);
@@ -5217,6 +5230,7 @@ document.addEventListener('click', async e => {
   else if (act === 'dayAdd') dayForm(null);
   else if (act === 'dayLog') { const f = S.filter.day || 'today'; const td = todayH(); const rows = list('daily').filter(r => f === 'today' ? r.date === td : f === 'month' ? String(r.date || '').startsWith(td.slice(0, 7)) : f === 'open' ? r.status !== 'مغلقة' : true).filter(r => (S.filter.dayt || 'all') === 'all' || r.type === S.filter.dayt).sort((a, b) => String(a.date).localeCompare(String(b.date)) || String(a.time || '').localeCompare(String(b.time || ''))); openReport(dayLogReport(rows, 'سجل الحالات اليومية الطارئة' + (f === 'today' ? ' — ' + hij(td) : f === 'month' ? ' — شهر ' + hij(td).replace(/^\S+ /, '') : '')), 'الحالات-الطارئة'); }
   else if (act === 'absRep') { const nm = DB.docs[S.param].data.studentName; openSheet('تقرير الغياب', `<div class="reps"><button type="button" class="rep-btn" data-absrep="all" style="--c:var(--abs)"><b>ملف الطالبة كاملاً</b><small>التقرير، والخطة العلاجية، ومحضر لجنة التوجيه (عند ٥ أيام)، ودراسة الحالة</small></button><button type="button" class="rep-btn" data-absrep="m" style="--c:var(--abs)"><b>إجراءات الموجهة فقط</b><small>لملف أعمالك: إجراءاتك أنتِ وتوقيعك</small></button>${unex(DB.docs[S.param].data) >= 5 ? '<button type="button" class="rep-btn" data-absrep="cm" style="--c:#3B6E3A"><b>محضر لجنة التوجيه الطلابي</b><small>اجتماع اللجنة عند بلوغ الغياب ٥ أيام بدون عذر</small></button><button type="button" class="rep-btn" data-absrep="cmb" style="--c:#3B6E3A"><b>محضر لجنة التوجيه · نسخة للتوقيع</b><small>بدون تواقيع ولا ختم، عشان توقّع عليه الأعضاء</small></button>' : ''}</div>`, async () => false, `--c:var(--abs);--cs:var(--abs-soft)`); }
+  else if (act === 'pRepPh') { const p0 = DB.docs[S.param].data; openReport(progPhasePages(p0), 'خطة-أعمال-الموجهة-خلال-الاختبارات', pcolor(p0)); }
   else if (act === 'cmRep') { const a0 = DB.docs[S.param].data; try { closeSheet(); } catch (e) {} openReport(cmPage(a0, S.param), 'محضر-لجنة-التوجيه-' + a0.studentName, GC_C); }
   else if (act === 'csRep') { const a0 = DB.docs[S.param].data; openReport(csReport(a0), 'دراسة-حالة-' + a0.studentName); }
   else if (act === 'absImp') { S.filter.abs = 'imp'; rerender(); }
